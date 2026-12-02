@@ -22,6 +22,8 @@ jobs:
           python-version: "3.12"
       - name: Check HTML structure
         run: python tools/check_site.py
+      - name: Check SEO sitemap and robots rules
+        run: python tools/check_seo.py
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
