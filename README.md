@@ -62,3 +62,7 @@ Voir [RESEARCH_SOURCES.md](RESEARCH_SOURCES.md) pour les catalogues OpenAlex, Wi
 Les dépôts actifs exécutent des contrôles HTML/JavaScript sur les commits et pull requests. CodeQL est activé pour les analyses de sécurité du code ; Dependabot vérifie chaque semaine les versions des GitHub Actions. Ces contrôles ne remplacent pas une validation visuelle sur mobile et ordinateur.
 
 La rubrique « Veille & découvertes » est un contenu éditorial statique, pas un fil d'actualité en direct. Les annonces et dates scientifiques doivent être vérifiées auprès des sources d'origine avant publication. Voir `RESEARCH_SOURCES.md` pour les bases et restrictions de licences.
+
+## Programme de revue qualité
+
+Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque pull request, sur les commits de `main` et chaque semaine. Lance `python tools/review_errors.py --json quality-report.json` pour produire un rapport. Voir [QUALITY_REVIEW.md](QUALITY_REVIEW.md) pour les contrôles et leurs limites.
