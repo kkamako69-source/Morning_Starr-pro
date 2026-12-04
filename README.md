@@ -6,7 +6,9 @@ Site artistique personnel de **Morning Starr Morgan**.
 
 ## Contenu
 - `index.html` : page principale avec l’identité artistique, les liens sociaux et des éléments interactifs.
-- Le fichier charge la bibliothèque QR Code depuis jsDelivr ; l’accès à cette fonctionnalité dépend donc de la disponibilité de cette ressource externe.
+- `hub/index.html` : Centre officiel de liens vers les plateformes connectées, Punchi Battle et les projets en cours.
+- `GROWTH_ENGINE_2027.md` : stratégie de découverte, fidélisation, expériences et mesures.
+- Le fichier principal charge la bibliothèque QR Code depuis jsDelivr ; l’accès à cette fonctionnalité dépend donc de la disponibilité de cette ressource externe.
 
 ## Modifier le site
 1. Vérifie le rendu sur ordinateur et téléphone.
@@ -31,6 +33,13 @@ python tools/check_site.py
 ```
 
 GitHub Actions lance aussi ce contrôle à chaque modification de la branche `main` et pour chaque pull request. Les avertissements (par exemple un fragment HTML ou une ressource locale introuvable) doivent être examinés ; un passage réussi ne remplace pas les tests dans un vrai navigateur.
+
+## Centre officiel et croissance
+
+- [Centre officiel de liens](hub/) — URL unique à partager dans les bios et les descriptions.
+- [Growth Engine 2027](GROWTH_ENGINE_2027.md) — campagnes, parcours de découverte et indicateurs.
+
+La page Instagram renvoie vers une information de statut, pas vers un compte de remplacement : le compte d'origine reste en cours de réexamen.
 
 ## Événement en vedette
 
