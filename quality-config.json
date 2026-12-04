@@ -1,0 +1,11 @@
+{
+  "mode": "website",
+  "required_files": [
+    "index.html",
+    "hub/index.html",
+    "smoke-party/index.html",
+    "sitemap.xml",
+    "robots.txt"
+  ],
+  "canonical_url": "https://kkamako69-source.github.io/Morning_Starr-pro/"
+}
