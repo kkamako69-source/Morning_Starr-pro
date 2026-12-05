@@ -95,7 +95,7 @@ async function assertNoHorizontalOverflow(page, label) {
     assert(eventResponse && eventResponse.ok(), "La page Smoke Party ne répond pas.");
     await event.locator("#menuToggle").click();
     assert.equal(await event.locator("#menuToggle").getAttribute("aria-expanded"), "true");
-    await event.locator('#mainNav a[href="#tickets"]').click();
+    await event.getByRole("link", { name: "Tickets", exact: true }).click();
     await event.waitForURL("**/#tickets");
     assert.equal(await event.locator("#menuToggle").getAttribute("aria-expanded"), "false");
     assert(await event.getByText("2 000 FCFA", { exact: true }).isVisible(), "Tarif Standard absent.");
