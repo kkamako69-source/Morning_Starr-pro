@@ -19,13 +19,52 @@ async function watchPage(page, label) {
 }
 
 async function assertNoHorizontalOverflow(page, label) {
-  const dimensions = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth,
-  }));
+  const diagnostics = await page.evaluate(() => {
+    const viewport = document.documentElement.clientWidth;
+    const elements = [...document.querySelectorAll("body *")].map((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const before = getComputedStyle(element, "::before");
+      const after = getComputedStyle(element, "::after");
+      const pseudo = (value) => ({
+        content: value.content,
+        position: value.position,
+        left: value.left,
+        right: value.right,
+        width: value.width,
+        transform: value.transform,
+      });
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id || "",
+        className: typeof element.className === "string" ? element.className : "",
+        text: (element.innerText || "").replace(/\\s+/g, " ").slice(0, 100),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        display: style.display,
+        visibility: style.visibility,
+        before: pseudo(before),
+        after: pseudo(after),
+      };
+    }).filter((item) =>
+      item.display !== "none" &&
+      item.visibility !== "hidden" &&
+      (item.right > viewport + 2 || item.left < -2 || item.scrollWidth > item.clientWidth + 4)
+    ).sort((a, b) => (b.right - viewport) - (a.right - viewport)).slice(0, 15);
+
+    return {
+      viewport,
+      documentScrollWidth: document.documentElement.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      elements,
+    };
+  });
   assert(
-    dimensions.content <= dimensions.viewport + 2,
-    `Débordement horizontal sur ${label}: ${dimensions.content}px pour ${dimensions.viewport}px.`
+    diagnostics.documentScrollWidth <= diagnostics.viewport + 2,
+    `Débordement horizontal sur ${label}: ${diagnostics.documentScrollWidth}px pour ${diagnostics.viewport}px. Éléments: ${JSON.stringify(diagnostics.elements)}`
   );
 }
 
