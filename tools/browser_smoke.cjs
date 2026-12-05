@@ -55,10 +55,29 @@ async function assertNoHorizontalOverflow(page, label) {
       (item.right > viewport + 2 || item.left < -2 || item.scrollWidth > item.clientWidth + 4)
     ).sort((a, b) => (b.right - viewport) - (a.right - viewport)).slice(0, 15);
 
+    const box = (selector) => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      return {
+        selector,
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      };
+    };
     return {
       viewport,
+      windowInnerWidth: window.innerWidth,
+      visualViewportWidth: window.visualViewport?.width ?? null,
+      screenWidth: window.screen.width,
+      documentOffsetWidth: document.documentElement.offsetWidth,
       documentScrollWidth: document.documentElement.scrollWidth,
+      bodyClientWidth: document.body.clientWidth,
       bodyScrollWidth: document.body.scrollWidth,
+      boxes: [".shell", "header", "#accueil", "#accueil h1", "#accueil .outline", "#accueil .art", ".mobile-ticket"].map(box),
       elements,
     };
   });
