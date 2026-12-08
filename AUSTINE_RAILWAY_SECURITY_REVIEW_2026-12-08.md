@@ -83,3 +83,6 @@ Aucune clé d'API, valeur de variable, mot de passe social ou contenu personnel 
 - aucun post social ou commentaire ne peut être annoncé comme publié par Austine ;
 - le patch de code amélioré reste en attente, non déployé ;
 - aucun déploiement, achat, changement de facturation ou modification de compte social n'a été effectué par cet audit.
+## Sources versionnées dans GitHub
+
+Les versions préparées des trois fonctions se trouvent dans `austine/services/` sur la branche de revue dédiée. Le workflow du dépôt exécute `tools/check_austine_source.cjs` pour contrôler les garde-fous de code. Ce contrôle est statique : il ne prouve pas les tests réseau/DNS, FFmpeg, S3, ni un déploiement réussi.
