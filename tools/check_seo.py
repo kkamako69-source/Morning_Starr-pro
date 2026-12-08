@@ -61,6 +61,7 @@ def main() -> int:
 
     expected = {
         f"{BASE}/",
+        f"{BASE}/hub/",
         f"{BASE}/smoke-party/",
     }
     missing = sorted(expected.difference(locations))
