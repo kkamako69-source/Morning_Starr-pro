@@ -67,3 +67,6 @@ La rubrique « Veille & découvertes » est un contenu éditorial statique, pas 
 ## Programme de revue qualité
 
 Le dépôt possède maintenant un contrôle statique commun, exécuté à chaque pull request, sur les commits de `main` et chaque semaine. Lance `python tools/review_errors.py --json quality-report.json` pour produire un rapport. Voir [QUALITY_REVIEW.md](QUALITY_REVIEW.md) pour les contrôles et leurs limites.
+## Code source Austine
+
+Les sources des services Railway et leurs contrôles statiques sont conservés dans [`austine/`](austine/). Voir aussi [l'audit de sécurité Railway](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md). Ces sources sont versionnées pour revue ; elles ne sont pas encore reliées à un déploiement GitHub automatique.
