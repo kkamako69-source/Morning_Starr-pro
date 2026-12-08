@@ -32,3 +32,6 @@ All three Railway services are currently offline with no successful active deplo
 6. Deploy one service at a time and confirm a terminal Railway `SUCCESS` state before moving to the next.
 
 See [deployment and security gates](DEPLOYMENT.md).
+## Automated source checks
+
+The repository workflow runs `node tools/check_austine_source.cjs` on commits and pull requests. It checks the presence and ordering of the HTTP authentication guards, exact media host allowlist, redirect revalidation, transfer-size/time limits, private ACL policy and Radar feed limits. It is a static contract check, not a substitute for runtime integration tests or a confirmed Railway deployment.
