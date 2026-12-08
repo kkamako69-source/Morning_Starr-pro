@@ -1,15 +1,31 @@
 # Austine — contrôle qualité de la file de publication
 
-Dernière revue : 4 décembre 2026
+Dernière revue : 8 décembre 2026
 
 ## État observé de la marque connectée
 
-La marque Metricool consultée est configurée sur le fuseau `Europe/Paris`, qui correspond à UTC+1 le 4 décembre 2026 (même heure locale que Pointe-Noire à cette date).
+La marque Metricool utilise le fuseau `Europe/Paris` (UTC+1 en décembre, même heure que Pointe-Noire).
 
-- Facebook : compte relié ; trois publications textuelles originales sont en attente aux 4, 7 et 9 décembre 2026 à 10 h.
-- TikTok : compte relié. Une publication précédente a échoué car la vidéo ne respectait pas la plage de fréquence d'images annoncée par la plateforme dans la réponse Metricool : 23 à 60 FPS.
-- YouTube : chaîne reliée ; des Shorts sont en attente avec des médias déjà présents dans Metricool.
-- Instagram : déconnecté dans le compte de planification au moment du contrôle. Ne pas programmer de nouveau contenu Instagram avant reconnexion, vérification du statut du compte et confirmation que la publication est autorisée.
+- La configuration de la marque expose Facebook, TikTok et YouTube. Aucune entrée Instagram n'apparaît dans les réseaux connectés au moment du contrôle ; Instagram doit donc être considéré comme non connecté/non confirmé.
+- La file du 8 au 24 décembre retourne 15 éléments. Les statuts des fournisseurs sont tous `PENDING` ; cela signifie « en attente », pas « publié ».
+- Deux éléments datés du 10 décembre sont des brouillons (`draft=true`) : ils ne doivent pas être comptés comme des publications programmées prêtes à partir.
+- Plusieurs posts réutilisent les mêmes fichiers vidéo Metricool. Avant la prochaine vague, comparer le contenu réel des fichiers, les accroches et les objectifs éditoriaux pour éviter les répétitions.
+- Aucune publication de cette extraction n'apporte une preuve de diffusion réussie (statut publié ou URL de publication).
+
+**Règle immédiate :** ne programme pas de nouveau contenu Instagram tant que le compte n'apparaît pas comme connecté dans Metricool et que son statut n'est pas vérifié dans le parcours officiel Meta.
+
+## État de l'infrastructure Austine
+
+- Les services `austine-daily-brain`, `austine-radar` et `austine-media-master` sont déclarés dans Railway, mais leur état observé est `offline` et aucun déploiement actif n'est attaché.
+- Le projet ne possède aucune automation Railway enregistrée. Les horaires cron configurés dans les services ne prouvent donc pas qu'un traitement s'exécute.
+- Railway a refusé la tentative de redéploiement parce que l'essai du compte est expiré et qu'aucun build réutilisable n'est disponible pour les derniers déploiements supprimés.
+- Le code actuel de Media Master expose une route de construction vidéo qui accepte des URL sources sans authentification visible dans le handler. Ne pas remettre ce service en ligne avant d'ajouter une authentification, une liste de domaines autorisés, des limites de taille/durée, des délais d'attente et une limite de concurrence.
+
+## Contrôles GitHub
+
+Les derniers workflows consultés sont terminés avec succès pour `punchi-battle`, `Morning_Starr-pro` et l'archive `bigkama` : contrôles statiques/qualité et CodeQL. Ces réussites valident les contrôles automatisés sur le code du dépôt ; elles ne prouvent ni la disponibilité actuelle de Railway, ni la connexion des comptes sociaux, ni la publication effective des posts.
+
+
 
 ## Anomalies de la file observées
 
