@@ -190,3 +190,11 @@ Cette section décrit l'état réellement observé dans Railway et Metricool. Un
 7. **Mesure et apprentissage.** Importer les statistiques par réseau avec leurs dates et leur provenance ; conserver `null` comme donnée indisponible et ne jamais la convertir artificiellement en zéro. Mesurer portée, vues, rétention, partages, commentaires et abonnements acquis avant de modifier automatiquement la stratégie.
 
 **Définition de prêt pour la production :** déploiement terminal `SUCCESS`, endpoint de santé vérifié, alertes actives, tests d'accès anonyme et authentifié, tests de limites/SSRF réussis, aucun secret dans le dépôt, file de publications réconciliée avec les statuts des plateformes et procédure de retour arrière documentée. Un déploiement `QUEUED`, un cron configuré, une tâche `PENDING` ou une réponse générée ne vaut jamais preuve d'exécution ou de diffusion.
+
+## État opérationnel vérifié — 8 décembre 2026
+
+La vérification directe de Railway confirme que les trois services existent mais sont hors ligne, sans déploiement actif. Les deux cron définis ne constituent donc pas des traitements en cours. Aucune automation Railway n'est enregistrée. Le bucket `austine-media` existe.
+
+Un lot de durcissement est préparé en staging, sans déploiement : authentification privée de Daily Brain et Media Master, restrictions de téléchargement et de redirection, stockage privé pour les nouveaux médias, limitation de concurrence et limites de temps/taille du Radar. Les sources préparées sont conservées dans `austine/services/`.
+
+**La production reste bloquée jusqu'à validation des tests.** Le DNS rebinding, l'inventaire des anciens fichiers S3 publics, le contrôle d'accès par rôle et la migration des fonctions inline vers un déploiement lié à GitHub restent des chantiers explicites.
