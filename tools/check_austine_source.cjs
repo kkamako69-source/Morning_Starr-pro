@@ -39,7 +39,7 @@ assert.match(media, /AbortSignal\.timeout\(20000\)/, "Media fetch timeout missin
 assert.match(media, /30 \* 1024 \* 1024/, "Per-source 30 MiB size cap missing");
 assert.match(media, /activeBuilds\.size >= 1/, "Media build concurrency guard missing");
 assert.doesNotMatch(media, /acl\s*:\s*["']public-read["']/, "New media objects must not be written with public-read ACLs");
-assert.match(media, /!\/[\^]?[a-f0-9]/, "Media key validation should be present");
+assert.ok(media.includes('!/^[a-f0-9]{24}$/.test(requestedKey)'), "Caller-supplied media job keys must be validated");
 before(media, 'if (u.pathname !== "/health")', 'if(u.pathname.startsWith("/file/")', "Media download route authentication");
 
 const radar = read("austine/services/research-radar.ts");
