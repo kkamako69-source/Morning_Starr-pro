@@ -81,3 +81,10 @@ Ne pas supprimer, remplacer ou reprogrammer ces contenus sans examiner le média
 ## Règle de confiance
 
 Une publication n'est considérée comme réussie que si la plateforme retourne un état publié ou un lien réel de publication. Une publication en attente, une tâche planifiée ou un export créé ne doit jamais être présentée comme déjà diffusée.
+
+
+## Mise à jour Railway — 8 décembre 2026
+
+Les trois services sont toujours hors ligne et sans déploiement actif. Un patch Railway existant est actuellement staged mais non déployé : il introduit l'authentification Bearer pour Daily Brain et Media Master, un contrôle de domaines et des plafonds de téléchargement pour Media Master, ainsi que des timeouts et limites RSS pour le Radar. Le domaine Media Master renvoie actuellement la page Railway « domain not provisioned » sur `/health`.
+
+Ne pas considérer ce patch comme une protection active tant que le déploiement n'a pas réussi. Avant validation, ajouter les protections FFmpeg (durée maximale, gestion de stderr, transitions autorisées), passer `/build` à une requête POST JSON limitée, valider les corps JSON de Daily Brain et vérifier les résolutions DNS contre les IP privées. Voir [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md).

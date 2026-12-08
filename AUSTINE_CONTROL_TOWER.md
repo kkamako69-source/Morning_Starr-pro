@@ -190,3 +190,17 @@ Cette section décrit l'état réellement observé dans Railway et Metricool. Un
 7. **Mesure et apprentissage.** Importer les statistiques par réseau avec leurs dates et leur provenance ; conserver `null` comme donnée indisponible et ne jamais la convertir artificiellement en zéro. Mesurer portée, vues, rétention, partages, commentaires et abonnements acquis avant de modifier automatiquement la stratégie.
 
 **Définition de prêt pour la production :** déploiement terminal `SUCCESS`, endpoint de santé vérifié, alertes actives, tests d'accès anonyme et authentifié, tests de limites/SSRF réussis, aucun secret dans le dépôt, file de publications réconciliée avec les statuts des plateformes et procédure de retour arrière documentée. Un déploiement `QUEUED`, un cron configuré, une tâche `PENDING` ou une réponse générée ne vaut jamais preuve d'exécution ou de diffusion.
+
+
+### Mise à jour de l'audit — patch Railway staged, non déployé
+
+Le contrôle Railway du 8 décembre a identifié un patch déjà en attente dans l'environnement `production` (trois sources de fonctions + une variable partagée `AUSTINE_ADMIN_API_TOKEN`). Ce patch n'a pas été créé ni déployé par cette revue. La valeur secrète de la variable n'a pas été lue. Les services restent sans déploiement actif et les URL du Radar/Daily Brain ne sont pas configurées. Le domaine Media Master, bien qu'inscrit dans Railway, renvoie une page Railway `404 Not Found — domain not provisioned` sur `/health`.
+
+Le patch staged améliore :
+- Radar : timeout de 12 secondes et plafond RSS de 1 Mo par source ;
+- Daily Brain : authentification Bearer sur toutes les routes HTTP sauf `/health` ;
+- Media Master : authentification Bearer, liste d'hôtes HTTPS, contrôle des redirections, limite 30 Mo par média, timeout 20 secondes et un assemblage simultané.
+
+**Ces contrôles ne sont pas actifs dans un runtime de production tant que le patch n'est pas déployé.** Les corrections restantes avant déploiement sont documentées dans [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md). En particulier : timeout dur FFmpeg et gestion de stderr, liste blanche des transitions FFmpeg, passage de `GET /build` à `POST` JSON limité, validation stricte des ingestions Daily Brain et protection contre les résolutions DNS vers IP privées.
+
+Le dépôt contient aussi le fichier [audit Railway détaillé](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md). Ne pas committer ni déployer le patch staged sans revue de ces points et sans environnement/facturation actifs.
