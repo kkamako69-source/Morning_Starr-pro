@@ -21,6 +21,7 @@ The shared `AUSTINE_ADMIN_API_TOKEN` value was generated privately and stored on
 - DNS rebinding is not fully eliminated by hostname allowlisting. Before public production use, add a controlled outbound proxy or egress policy that validates resolved destination IPs and prevents access to loopback, link-local and private networks at connection time.
 - Existing S3 objects written by earlier versions with `public-read` ACLs are not retroactively made private. Inventory and remediate them separately before enabling the service.
 - Build API inputs still need a formal request schema, user-specific authorization/roles, idempotency, rate limiting and a durable job queue before exposing the endpoint to multiple users.
+- The `activeBuilds` set is a process-local concurrency guard, not a distributed lock. Keep Media Master to one replica until a database/queue-backed lock and durable job queue are implemented; scaling replicas before that can allow concurrent duplicate builds.
 - No posting adapter or comment-write action is enabled. Community decisions remain suggestions; a human approval step and official platform permissions are required.
 - The code snapshots are not yet connected to Railway as a GitHub source. A controlled migration to repository-backed deployments is a separate step.
 
