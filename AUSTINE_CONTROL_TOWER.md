@@ -1,6 +1,6 @@
 # Austine Control Tower — spécification produit et opérationnelle
 
-Dernière mise à jour : 4 décembre 2026
+Dernière mise à jour : 8 décembre 2026
 
 ## Mission
 
@@ -151,3 +151,42 @@ Austine analyse les performances réelles et recommande le prochain test de cont
 - Partages, commentaires de qualité, clics et abonnés gagnés.
 - Temps passé à corriger les erreurs et à traiter les commentaires.
 - Nombre de publications doublonnées ou diffusées sans preuve : objectif zéro.
+
+
+## Audit opérationnel et conditions de remise en production — 8 décembre 2026
+
+Cette section décrit l'état réellement observé dans Railway et Metricool. Une spécification, un cron configuré ou un statut GitHub vert ne constitue pas une preuve qu'un service est en ligne ou qu'une publication a été diffusée.
+
+### État vérifié de l'infrastructure
+
+- Projet Railway : `Austine Industry Radar`, environnement `production`.
+- Les trois services `austine-radar`, `austine-daily-brain` et `austine-media-master` existent comme ressources, mais aucun ne possède de déploiement actif ; l'état d'exécution observé est `Offline`.
+- Les horaires cron du Radar et du Daily Brain sont enregistrés dans la configuration, mais ils ne peuvent pas exécuter de traitement sans déploiement actif.
+- Aucune automation Railway n'est enregistrée pour cet environnement.
+- Le stockage S3 `austine-media` existe ; aucune politique de reprise automatique ne doit être supposée à partir de sa seule présence.
+- La marque Metricool expose Facebook, TikTok et YouTube ; Instagram n'est pas connecté/non confirmé. Les quinze entrées observées dans la file du 8 au 22 décembre ont un statut fournisseur `PENDING`, pas `PUBLISHED`. Deux brouillons Black Friday sont encore datés du 10 décembre et doivent rester en brouillon jusqu'à revue éditoriale.
+
+### Blocages de sécurité avant toute remise en ligne
+
+**Media Master — priorité critique.** Le handler HTTP expose `/build` sans contrôle d'identité visible. Il accepte des URL de sources transmises en paramètres, télécharge leur contenu sans limite de taille explicite ni délai d'attente explicite, puis lance FFmpeg. Avant de le rendre accessible, ajouter :
+- authentification serveur vérifiée côté fonction, avec secret conservé uniquement dans les variables Railway ;
+- liste d'hôtes sources autorisés, validation stricte des protocoles, contrôle des redirections et protections SSRF ;
+- limites sur la taille téléchargée, le type MIME, la durée, le nombre de sources, la fréquence et le nombre de traitements simultanés ;
+- délais d'attente réseau et FFmpeg, arrêt propre des processus, nettoyage systématique et contrôle des erreurs ;
+- fichiers et manifestes privés par défaut, liens signés à durée courte, journal d'audit et clés de job non prédictibles.
+
+**Daily Brain — priorité critique si le mode HTTP est activé.** Le handler contient des routes de lecture, de génération et d'ingestion. Les routes `/ingest` et `/community/ingest` peuvent enregistrer des données dans le stockage ; aucune vérification d'authentification n'apparaît dans le handler inspecté. Ne pas exposer le mode HTTP avant d'ajouter authentification, autorisation par rôle, validation stricte des schémas et tailles JSON, limitation de débit, protection contre les rejeux et journalisation. Le moteur prépare des décisions de réponse, mais annonce lui-même qu'un adaptateur social doit encore être connecté pour exécuter les réponses : ne jamais présenter une réponse préparée comme un commentaire envoyé.
+
+**Research Radar — priorité élevée.** Les flux RSS sont interrogés séquentiellement sans délai d'attente explicite ni limite de taille de réponse dans le code inspecté. Ajouter des timeouts, un plafond de taille, une stratégie de reprise bornée, un cache par flux, un score de fraîcheur/fiabilité et une traçabilité de la provenance. Les données d'une source en panne doivent rester distinguées d'une absence de tendance.
+
+### Plan d'amélioration et critères de sortie
+
+1. **Source de vérité Git.** Versionner les sources des trois fonctions dans un dépôt privé relié à GitHub ; garder les secrets uniquement dans Railway Variables ; ajouter tests unitaires, tests d'intégration et analyse de dépendances. Les sources actuelles sont enregistrées comme fonctions Railway et ne sont pas encore gérées comme un déploiement depuis un dépôt GitHub.
+2. **Sécuriser avant d'exposer.** Ajouter authentification/autorisation, validation, limites de ressources, anti-SSRF, idempotence, journal d'audit et stockage privé. Écrire des tests qui prouvent qu'une requête sans jeton est refusée et qu'une URL, un fichier ou un traitement hors limite est rejeté.
+3. **Rétablir par étapes.** Quand l'environnement et la facturation autorisent un déploiement, remettre d'abord le Radar en ligne, vérifier la santé de chaque flux et l'écriture S3, puis remettre le Daily Brain en service avec des traitements bornés. Ne pas tenter de redéployer les trois services d'un seul coup.
+4. **Media Master en dernier.** Ne le rendre accessible qu'après réussite des tests d'authentification, de liste d'hôtes, de taille, de durée, de timeout, de concurrence et de confidentialité des fichiers.
+5. **Vrai poste de pilotage.** Construire une interface authentifiée qui affiche les connexions, la file, les statuts réels, les erreurs, les validations en attente, les performances et l'historique. Les données doivent distinguer explicitement `draft`, `pending`, `scheduled`, `published`, `failed` et `cancelled`.
+6. **Réseaux sociaux.** Conserver Instagram en pause tant que la connexion officielle n'est pas rétablie. Ne publier que sur les comptes connectés et après contrôle du média, de la légende, des droits et de l'aperçu. Les réponses aux commentaires restent des brouillons soumis à validation humaine tant que l'adaptateur officiel, les autorisations et les garde-fous ne sont pas testés.
+7. **Mesure et apprentissage.** Importer les statistiques par réseau avec leurs dates et leur provenance ; conserver `null` comme donnée indisponible et ne jamais la convertir artificiellement en zéro. Mesurer portée, vues, rétention, partages, commentaires et abonnements acquis avant de modifier automatiquement la stratégie.
+
+**Définition de prêt pour la production :** déploiement terminal `SUCCESS`, endpoint de santé vérifié, alertes actives, tests d'accès anonyme et authentifié, tests de limites/SSRF réussis, aucun secret dans le dépôt, file de publications réconciliée avec les statuts des plateformes et procédure de retour arrière documentée. Un déploiement `QUEUED`, un cron configuré, une tâche `PENDING` ou une réponse générée ne vaut jamais preuve d'exécution ou de diffusion.
