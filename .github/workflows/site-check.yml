@@ -50,3 +50,5 @@ jobs:
         run: node tools/browser_smoke.cjs
       - name: Check inline JavaScript syntax
         run: node tools/check_inline_js.cjs
+      - name: Check Austine source security contracts
+        run: node tools/check_austine_source.cjs
