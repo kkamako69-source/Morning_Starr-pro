@@ -50,6 +50,7 @@ La page d'accueil met en avant [Smoke Party — Nouvelle l'an](smoke-party/), co
 - [Calendrier éditorial de 14 jours](CALENDRIER_CONTENU_14_JOURS.md)
 - [Standard éditorial d'Austine](AUSTINE_STANDARD_EDITORIAL.md)
 - [Contrôle qualité et santé des publications](AUSTINE_PUBLICATION_QA.md)
+- [Audit de fiabilité de l'écosystème — 8 décembre 2026](AUSTINE_SYSTEM_AUDIT_2026-12-08.md)
 - [Sitemap](sitemap.xml) et [robots.txt](robots.txt)
 
 Les créneaux de publication documentés sont des hypothèses de test tirées des statistiques disponibles dans Metricool. Ils doivent être réévalués à partir des performances réelles. Instagram reste exclu de la programmation tant que le compte n'est pas restauré et reconnecté.
