@@ -88,3 +88,12 @@ Une publication n'est considérée comme réussie que si la plateforme retourne 
 Les trois services sont toujours hors ligne et sans déploiement actif. Un patch Railway existant est actuellement staged mais non déployé : il introduit l'authentification Bearer pour Daily Brain et Media Master, un contrôle de domaines et des plafonds de téléchargement pour Media Master, ainsi que des timeouts et limites RSS pour le Radar. Le domaine Media Master renvoie actuellement la page Railway « domain not provisioned » sur `/health`.
 
 Ne pas considérer ce patch comme une protection active tant que le déploiement n'a pas réussi. Avant validation, ajouter les protections FFmpeg (durée maximale, gestion de stderr, transitions autorisées), passer `/build` à une requête POST JSON limitée, valider les corps JSON de Daily Brain et vérifier les résolutions DNS contre les IP privées. Voir [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md).
+
+
+## Revue de suivi — 11 décembre 2026
+
+La configuration Metricool vérifiée pour la marque expose Facebook, TikTok, YouTube et Bluesky. Instagram n'apparaît pas parmi les réseaux actuellement reliés. La file consultée comporte des références médias répétées ; aucun post, média ou statut de publication n'a été modifié pendant ce contrôle.
+
+Pour la prochaine vague, chaque publication doit disposer d'un export adapté à son réseau. Un tournage original peut servir de source à plusieurs versions, mais il faut créer des montages distincts (accroche, rythme, durée, sous-titres et conclusion) et vérifier chaque fichier final avant programmation. Ne pas considérer `PENDING` comme une publication confirmée.
+
+Les sources Austine de cette branche ont reçu, le 11 décembre, des contrôles de signature de fichiers, une liste blanche de transitions FFmpeg, un délai maximal de traitement et une politique de cache privée. Ces changements restent non déployés. Le contrôle réseau contre le DNS rebinding, l'audit des anciens objets S3 et les tests d'intégration de bout en bout restent obligatoires.
