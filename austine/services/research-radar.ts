@@ -56,9 +56,15 @@ const ANGLES = [
 ];
 
 function clean(s:string){
-  return s.replace(/<[^>]*>/g," ")
-    .replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'")
-    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/\s+/g," ").trim();
+  const entities:Record<string,string> = {
+    amp:"&",quot:'"',apos:"'",lt:"<",gt:">"
+  };
+  const withoutMarkup = s.replace(/<[^>]*>/g," ");
+  // Decode XML entities in one pass: "&amp;lt;" stays "&lt;" rather than
+  // being recursively converted into markup on a second replacement.
+  const decoded = withoutMarkup.replace(/&(amp|quot|apos|lt|gt);/gi,
+    (entity, name:string) => entities[name.toLowerCase()] ?? entity);
+  return decoded.replace(/\s+/g," ").trim();
 }
 function parseFeed(xml:string,source:string,trust:number){
   const items:any[]=[];
