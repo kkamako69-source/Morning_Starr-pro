@@ -13,6 +13,11 @@ const DEFAULT_MEDIA_SOURCE_HOSTS = new Set([
   "pixabay.com",
   "www.pixabay.com"
 ]);
+const ALLOWED_XFADE_TRANSITIONS = new Set([
+  "fade","fadeblack","fadewhite","wipeleft","wiperight","wipeup","wipedown",
+  "slideleft","slideright","slideup","slidedown","circleopen","circleclose","dissolve","pixelize"
+]);
+const FFMPEG_TIMEOUT_MS = 180000;
 
 function austineTokenMatches(expected:string, supplied:string):boolean {
   const encoder = new TextEncoder();
@@ -152,11 +157,80 @@ async function resolvePixabayAudio(pageUrl:string){
   throw new Error("No MP3 URL found on music page");
 }
 
-function run(args:string[]){
+function run(args:string[], timeoutMs=FFMPEG_TIMEOUT_MS){
   return new Promise<void>((resolve,reject)=>{
     const p=Bun.spawn([ffmpegPath!,...args],{stdout:"ignore",stderr:"pipe"});
-    p.exited.then(code=>code===0?resolve():reject(new Error("ffmpeg failed: "+code)));
+    const stderrPromise = p.stderr
+      ? new Response(p.stderr).text().catch(()=> "")
+      : Promise.resolve("");
+    let timedOut = false;
+    let forceKillTimer:ReturnType<typeof setTimeout>|undefined;
+    const timeout = setTimeout(()=>{
+      timedOut = true;
+      try { p.kill("SIGTERM"); } catch {}
+      forceKillTimer = setTimeout(()=>{
+        try { if (p.exitCode === null) p.kill("SIGKILL"); } catch {}
+      },2000);
+    },timeoutMs);
+    p.exited.then(async code=>{
+      clearTimeout(timeout);
+      if(forceKillTimer) clearTimeout(forceKillTimer);
+      const stderr = (await stderrPromise).slice(-4000).trim();
+      if(timedOut){
+        reject(new Error("ffmpeg timed out after "+timeoutMs+"ms"+(stderr?": "+stderr:"")));
+      }else if(code===0){
+        resolve();
+      }else{
+        reject(new Error("ffmpeg failed: "+code+(stderr?": "+stderr:"")));
+      }
+    },error=>{
+      clearTimeout(timeout);
+      if(forceKillTimer) clearTimeout(forceKillTimer);
+      reject(error);
+    });
   });
+}
+
+function validateMediaPayload(data:Uint8Array, sourceUrl:string):boolean {
+  const pathname = new URL(sourceUrl).pathname.toLowerCase();
+  const extension = pathname.slice(pathname.lastIndexOf("."));
+  const ascii = (start:number,end:number) => String.fromCharCode(...data.subarray(start,end));
+  const isPng = data.length >= 8 && data[0] === 0x89 &&
+    ascii(1,4) === "PNG" && data[4] === 0x0d && data[5] === 0x0a &&
+    data[6] === 0x1a && data[7] === 0x0a;
+  const isJpeg = data.length >= 3 && data[0] === 0xff &&
+    data[1] === 0xd8 && data[2] === 0xff;
+  const isWebp = data.length >= 12 && ascii(0,4) === "RIFF" &&
+    ascii(8,12) === "WEBP";
+  const isMp4 = data.length >= 12 && ascii(4,8) === "ftyp";
+  const supported =
+    (extension === ".png" && isPng) ||
+    ((extension === ".jpg" || extension === ".jpeg") && isJpeg) ||
+    (extension === ".webp" && isWebp) ||
+    (extension === ".mp4" && isMp4);
+  if (!supported) {
+    throw new Error("Unsupported or malformed media file; expected a matching PNG, JPEG, WEBP or MP4 file");
+  }
+  return extension !== ".mp4";
+}
+
+function validateAudioPayload(data:Uint8Array, sourceUrl:string):void {
+  const pathname = new URL(sourceUrl).pathname.toLowerCase();
+  const extension = pathname.slice(pathname.lastIndexOf("."));
+  const ascii = (start:number,end:number) => String.fromCharCode(...data.subarray(start,end));
+  const isMp3 = data.length >= 3 &&
+    (ascii(0,3) === "ID3" || (data[0] === 0xff && (data[1] & 0xe0) === 0xe0));
+  const isWav = data.length >= 12 && ascii(0,4) === "RIFF" && ascii(8,12) === "WAVE";
+  const isFlac = data.length >= 4 && ascii(0,4) === "fLaC";
+  const isM4a = data.length >= 12 && ascii(4,8) === "ftyp";
+  const supported =
+    (extension === ".mp3" && isMp3) ||
+    (extension === ".wav" && isWav) ||
+    (extension === ".flac" && isFlac) ||
+    ((extension === ".m4a" || extension === ".mp4") && isM4a);
+  if (!supported) {
+    throw new Error("Unsupported or malformed audio file; expected MP3, WAV, FLAC or M4A");
+  }
 }
 
 async function makeClip(raw:string,clip:string,isImage:boolean,seconds:number){
@@ -195,10 +269,11 @@ async function build(key:string,vids:string[],music:string,segmentSeconds:number
     const clips:string[]=[];
     for(let i=0;i<vids.length;i++){
       const src=vids[i];
-      const isImage=/\.(png|jpe?g|webp)(?:\?|$)/i.test(src);
+      const sourceBytes = await bytes(src);
+      const isImage = validateMediaPayload(sourceBytes,src);
       const raw=join(dir,"raw-"+i+(isImage?".img":".mp4"));
       const clip=join(dir,"clip-"+i+".mp4");
-      await writeFile(raw,await bytes(src));
+      await writeFile(raw,sourceBytes,{flag:"wx"});
       await makeClip(raw,clip,isImage,segmentSeconds);
       clips.push(clip);
     }
@@ -222,14 +297,16 @@ async function build(key:string,vids:string[],music:string,segmentSeconds:number
         "-f","lavfi","-i","sine=frequency=220:sample_rate=48000:duration="+d,
         "-filter_complex",graph,"-map","[a]","-t",d,"-ar","48000","-ac","2","-c:a","pcm_s16le",audioPath]);
     }else{
-      await writeFile(audioPath,await bytes(audioUrl!));
+      const audioBytes = await bytes(audioUrl!);
+      validateAudioPayload(audioBytes,audioUrl!);
+      await writeFile(audioPath,audioBytes,{flag:"wx"});
     }
     const out=join(dir,"master.mp4");
     const fadeOutStart=Math.max(0,finalDuration-1.2);
     await run(["-y","-i",joined,"-stream_loop","-1","-i",audioPath,"-t",String(finalDuration),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","192k","-af","volume=0.68,afade=t=in:st=0:d=0.7,afade=t=out:st="+fadeOutStart.toFixed(2)+":d=1.2","-movflags","+faststart",out]);
     const data=await Bun.file(out).arrayBuffer();
     const objectKey="masters/"+key+".mp4";
-    await s3.write(objectKey,data,{type:"video/mp4",cacheControl:"public,max-age=31536000,immutable"});
+    await s3.write(objectKey,data,{type:"video/mp4",cacheControl:"private,no-store"});
     const manifest={
       agent:"Austine",version:VERSION,createdAt:new Date().toISOString(),master:key,
       durationSeconds:Number(finalDuration.toFixed(2)),segmentSeconds,sourceCount:vids.length,transition,
@@ -237,7 +314,7 @@ async function build(key:string,vids:string[],music:string,segmentSeconds:number
       audioPolicy:music==="original"?"Original synthetic instrumental generated locally by FFmpeg; no third-party audio sample.":"Music embedded in master; keep source/license reference with the publication record",
       purpose:"original cross-platform master; network-specific packaging must happen after this stage"
     };
-    await s3.write("masters/"+key+".json",JSON.stringify(manifest,null,2),{type:"application/json",cacheControl:"public,max-age=31536000,immutable"});
+    await s3.write("masters/"+key+".json",JSON.stringify(manifest,null,2),{type:"application/json",cacheControl:"private,no-store"});
     return {
       url:s3.presign(objectKey,{expiresIn:7*24*60*60}),
       manifestUrl:s3.presign("masters/"+key+".json",{expiresIn:7*24*60*60}),
@@ -257,7 +334,10 @@ async function handler(req:Request){
     const vids=[u.searchParams.get("v1"),u.searchParams.get("v2"),u.searchParams.get("v3")].filter(Boolean) as string[];
     const music=u.searchParams.get("music");
     const segment=Number(u.searchParams.get("segment")||15);
-    const transition=u.searchParams.get("transition")||"fade";
+    const transition=(u.searchParams.get("transition")||"fade").toLowerCase();
+    if(!ALLOWED_XFADE_TRANSITIONS.has(transition)) {
+      return Response.json({ok:false,error:"Unsupported transition"},{status:400});
+    }
     if(vids.length<1||vids.length>3||!music) return Response.json({ok:false,error:"Need 1 to 3 source URLs and a music URL"},{status:400});
     if(!Number.isInteger(segment)||segment<8||segment>30) return Response.json({ok:false,error:"segment must be an integer between 8 and 30 seconds"},{status:400});
     const requestedKey=u.searchParams.get("key");
