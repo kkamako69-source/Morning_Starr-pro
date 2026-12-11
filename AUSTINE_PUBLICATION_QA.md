@@ -82,37 +82,18 @@ Ne pas supprimer, remplacer ou reprogrammer ces contenus sans examiner le média
 
 Une publication n'est considérée comme réussie que si la plateforme retourne un état publié ou un lien réel de publication. Une publication en attente, une tâche planifiée ou un export créé ne doit jamais être présentée comme déjà diffusée.
 
-## Revue approfondie du 8 décembre 2026 — Metricool et Railway
 
-### File Metricool du 8 au 24 décembre
+## Mise à jour Railway — 8 décembre 2026
 
-- La marque `bigmorning_starr` est configurée sur `Europe/Paris` (UTC+1 en décembre, même heure que Pointe-Noire).
-- Les réseaux déclarés dans la configuration sont Facebook, TikTok et YouTube. Instagram n'apparaît pas comme réseau connecté.
-- La file retourne 15 éléments ; les cibles fournisseurs observées sont 5 Facebook, 5 TikTok, 5 YouTube et 5 Instagram. Tous les statuts fournisseurs de l'extraction sont `PENDING`, jamais une preuve de diffusion.
-- Deux brouillons « Black Friday » restent présents pour le 10 décembre 2026 : Instagram/TikTok à 10 h et YouTube à 16 h. Black Friday 2026 étant passé le 27 novembre, ces brouillons doivent être réécrits ou retirés après revue humaine.
-- Deux fichiers vidéo se répètent fortement dans la file (l'un est référencé 8 fois, l'autre 2 fois). Le contenu réel des fichiers doit être prévisualisé avant toute nouvelle programmation.
-- Les métriques TikTok interrogées pour la période n'ont retourné aucune ligne. Facebook contient de nombreux champs nuls ou à zéro ; YouTube renvoie quelques vues, mais l'échantillon reste trop faible pour optimiser les horaires de manière fiable. Ne pas convertir les champs nuls en zéro ni prétendre disposer d'un meilleur créneau établi.
+Les trois services sont toujours hors ligne et sans déploiement actif. Un patch Railway existant est actuellement staged mais non déployé : il introduit l'authentification Bearer pour Daily Brain et Media Master, un contrôle de domaines et des plafonds de téléchargement pour Media Master, ainsi que des timeouts et limites RSS pour le Radar. Le domaine Media Master renvoie actuellement la page Railway « domain not provisioned » sur `/health`.
 
-**Action sûre :** ne pas toucher aux posts déjà en file ; aucun média ou brouillon n'a été supprimé, modifié ou reprogrammé durant cet audit.
+Ne pas considérer ce patch comme une protection active tant que le déploiement n'a pas réussi. Avant validation, ajouter les protections FFmpeg (durée maximale, gestion de stderr, transitions autorisées), passer `/build` à une requête POST JSON limitée, valider les corps JSON de Daily Brain et vérifier les résolutions DNS contre les IP privées. Voir [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md).
 
-### État Railway vérifié en direct
 
-- Projet `Austine Industry Radar`, environnement `production`.
-- Les trois services existent, mais sont tous `offline` et n'ont aucun déploiement actif : `austine-radar`, `austine-daily-brain`, `austine-media-master`.
-- Les cron déclarés pour le Radar et le Daily Brain ne prouvent aucune exécution tant qu'un déploiement n'est pas actif.
-- Le bucket `austine-media` existe ; aucune automation Railway n'est enregistrée.
-- Le code précédemment déployé exposait les routes HTTP sensibles de Daily Brain et acceptait des URL sources non authentifiées dans Media Master.
+## Revue de suivi — 11 décembre 2026
 
-### Correctifs préparés — non déployés
+La configuration Metricool vérifiée pour la marque expose Facebook, TikTok, YouTube et Bluesky. Instagram n'apparaît pas parmi les réseaux actuellement reliés. La file consultée comporte des références médias répétées ; aucun post, média ou statut de publication n'a été modifié pendant ce contrôle.
 
-Un seul patch Railway est en attente de revue, avec quatre changements : un jeton privé partagé `AUSTINE_ADMIN_API_TOKEN` et le code durci des trois services. Les sources mises à jour sont également versionnées dans le dossier `austine/` de ce dépôt.
+Pour la prochaine vague, chaque publication doit disposer d'un export adapté à son réseau. Un tournage original peut servir de source à plusieurs versions, mais il faut créer des montages distincts (accroche, rythme, durée, sous-titres et conclusion) et vérifier chaque fichier final avant programmation. Ne pas considérer `PENDING` comme une publication confirmée.
 
-- Daily Brain : authentification obligatoire sur les routes HTTP, sauf `/health`.
-- Media Master : authentification, liste exacte d'hôtes autorisés, validation des redirections, timeout, limite de 30 MiB par source, un montage simultané et nouveaux fichiers S3 privés.
-- Research Radar : timeout de 12 secondes et plafond de 1 MiB par flux RSS.
-
-Le code **n'est pas déployé**. La liste d'hôtes ne suffit pas à elle seule à neutraliser le DNS rebinding ; une politique réseau qui bloque les IP privées au moment de la connexion reste nécessaire. Les anciens objets S3 ayant éventuellement été écrits en `public-read` doivent aussi être audités séparément.
-
-### Vérifications de mise en production obligatoires
-
-Tester l'absence et l'invalidité du jeton, les hôtes non autorisés, les redirections, les téléchargements trop volumineux, les délais d'attente, les montages concurrents, la confidentialité S3 et les téléchargements authentifiés. Déployer service par service et exiger un statut Railway terminal `SUCCESS`.
+Les sources Austine de cette branche ont reçu, le 11 décembre, des contrôles de signature de fichiers, une liste blanche de transitions FFmpeg, un délai maximal de traitement et une politique de cache privée. Ces changements restent non déployés. Le contrôle réseau contre le DNS rebinding, l'audit des anciens objets S3 et les tests d'intégration de bout en bout restent obligatoires.
