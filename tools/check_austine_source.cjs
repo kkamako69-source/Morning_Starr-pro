@@ -38,6 +38,13 @@ assert.match(media, /validateMediaSourceUrl\(new URL\(location, currentUrl\)\.to
 assert.match(media, /AbortSignal\.timeout\(20000\)/, "Media fetch timeout missing");
 assert.match(media, /30 \* 1024 \* 1024/, "Per-source 30 MiB size cap missing");
 assert.match(media, /activeBuilds\.size >= 1/, "Media build concurrency guard missing");
+assert.match(media, /ALLOWED_XFADE_TRANSITIONS/, "FFmpeg transition allowlist missing");
+assert.match(media, /FFMPEG_TIMEOUT_MS/, "FFmpeg hard timeout missing");
+assert.match(media, /function validateMediaPayload\(/, "Media magic-byte validation missing");
+assert.match(media, /function validateAudioPayload\(/, "Audio magic-byte validation missing");
+assert.match(media, /cacheControl:"private,no-store"/, "Generated masters must not be publicly cacheable");
+assert.match(media, /validateMediaPayload\(sourceBytes,src\)/, "Media must be validated before temp-file writes");
+assert.match(media, /validateAudioPayload\(audioBytes,audioUrl!\)/, "Audio must be validated before temp-file writes");
 assert.doesNotMatch(media, /acl\s*:\s*["']public-read["']/, "New media objects must not be written with public-read ACLs");
 assert.ok(media.includes('!/^[a-f0-9]{24}$/.test(requestedKey)'), "Caller-supplied media job keys must be validated");
 before(media, 'if (u.pathname !== "/health")', 'if(u.pathname.startsWith("/file/")', "Media download route authentication");
@@ -46,5 +53,6 @@ const radar = read("austine/services/research-radar.ts");
 assert.match(radar, /AbortSignal\.timeout\(12000\)/, "Radar feed timeout missing");
 assert.match(radar, /readRadarFeedLimited\(r,1000000\)/, "Radar feed byte limit missing");
 assert.match(radar, /response\.body\?\.getReader\(\)/, "Radar must stream and cap response bodies");
+assert.ok(radar.includes('replace(/&(amp|quot|apos|lt|gt);/gi,'), "XML entities must be decoded in one non-recursive pass");
 
 console.log("OK: Austine source security contracts are present. Runtime and deployment tests are still required.");
