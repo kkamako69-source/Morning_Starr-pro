@@ -843,6 +843,110 @@
   }
 }
 </style>
+<style id="portfolio-refinement-2026-12-14">
+/* Morning Starr — editorial portfolio navigation and hero */
+.portfolio-nav{
+  position:sticky;top:80px;z-index:850;
+  display:flex;align-items:center;gap:8px;
+  width:min(1200px,92%);margin:-.5rem auto 1.25rem;padding:9px;
+  overflow-x:auto;scrollbar-width:thin;
+  border:1px solid rgba(255,255,255,.09);border-radius:16px;
+  background:rgba(9,10,16,.88);backdrop-filter:blur(16px);
+}
+.portfolio-nav a{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:0 13px;border:1px solid transparent;border-radius:10px;
+  color:#c9cbd2;text-decoration:none;font-size:.68rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s;
+}
+.portfolio-nav a:hover,.portfolio-nav a:focus-visible{
+  color:var(--clr-gold);border-color:rgba(255,215,0,.24);background:rgba(255,215,0,.07)
+}
+.portfolio-nav .nav-hub{margin-left:auto;color:#08080c;background:var(--clr-gold);white-space:nowrap}
+.portfolio-nav .nav-hub:hover{color:#08080c;background:#ffe16a}
+.portfolio-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);
+  align-items:center;gap:clamp(22px,4vw,54px);
+  width:min(1200px,92%);margin:0 auto 34px;padding:clamp(24px,4.2vw,54px);
+  border:1px solid rgba(255,255,255,.11);border-radius:24px;
+  background:linear-gradient(125deg,rgba(14,15,25,.98),rgba(11,19,27,.97) 58%,rgba(26,17,27,.98));
+  box-shadow:0 24px 72px rgba(0,0,0,.34)
+}
+.portfolio-hero:before{
+  content:"";position:absolute;inset:-10% -6% auto auto;width:440px;height:440px;z-index:-1;
+  background:radial-gradient(circle,rgba(0,242,255,.16),rgba(255,215,0,.055) 42%,transparent 70%);
+  pointer-events:none
+}
+.portfolio-hero-copy{min-width:0}
+.portfolio-hero-kicker{display:flex;align-items:center;gap:10px;margin:0 0 16px;color:var(--clr-accent);font:800 .68rem var(--font-display);letter-spacing:.16em;text-transform:uppercase}
+.portfolio-hero-kicker:before{content:"";width:28px;height:1px;background:var(--clr-accent)}
+.portfolio-hero h2{
+  max-width:760px;margin:0;color:#f7f4ef;
+  font:900 clamp(2.3rem,5.7vw,5rem)/.98 var(--font-display);
+  letter-spacing:-.055em;text-transform:uppercase
+}
+.portfolio-hero h2 span{
+  display:block;color:var(--clr-gold);
+  text-shadow:0 8px 30px rgba(255,215,0,.12)
+}
+.portfolio-hero-description{max-width:620px;margin:18px 0 24px;color:#b6bac5;font-size:clamp(.88rem,1.2vw,1rem);line-height:1.8}
+.portfolio-hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.portfolio-hero-actions a{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;
+  padding:0 17px;border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  color:#f6f4ec;text-decoration:none;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  transition:transform .2s,border-color .2s,background .2s
+}
+.portfolio-hero-actions a:first-child{border-color:var(--clr-gold);background:var(--clr-gold);color:#090a0e}
+.portfolio-hero-actions a:hover{transform:translateY(-2px);border-color:var(--clr-accent)}
+.portfolio-hero-note{margin:15px 0 0;color:#858b99;font-size:.67rem;letter-spacing:.07em}
+.portfolio-hero-art{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:260px;
+  padding:20px;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-radius:18px;
+  background:linear-gradient(145deg,rgba(0,242,255,.07),rgba(255,215,0,.04) 45%,rgba(255,42,109,.10)),#090b12
+}
+.portfolio-hero-art:before{
+  content:"M";position:absolute;right:-10px;bottom:-95px;
+  color:rgba(255,255,255,.045);font:900 340px/1 var(--font-display);pointer-events:none
+}
+.portfolio-art-meta,.portfolio-art-footer{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;
+  color:#aeb5c0;font:700 .58rem var(--font-display);letter-spacing:.15em;text-transform:uppercase
+}
+.portfolio-art-meta span:last-child{color:var(--clr-accent)}
+.portfolio-art-mark{
+  position:relative;z-index:1;margin:auto 0;color:#f4f0e8;
+  font:900 clamp(2.8rem,6vw,5.3rem)/.88 var(--font-display);letter-spacing:-.07em
+}
+.portfolio-art-mark span{display:block;padding-left:20%;color:var(--clr-gold)}
+.portfolio-art-footer{padding-top:13px;border-top:1px solid rgba(255,255,255,.14);color:#e5e2dc}
+.portfolio-art-footer strong{color:var(--clr-gold)}
+#smoke-party-feature{scroll-margin-top:105px}
+#header-social,#header-edu,#header-loc,#header-innov,#header-specimen,#header-news{scroll-margin-top:112px}
+@media(max-width:820px){
+  .portfolio-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);gap:20px}
+  .portfolio-hero h2{font-size:clamp(2.2rem,7vw,3.8rem)}
+  .portfolio-hero-art{min-height:220px}
+  .portfolio-art-mark{font-size:clamp(2.6rem,7vw,4rem)}
+}
+@media(max-width:640px){
+  .portfolio-nav{width:94%;margin:0 auto 1rem;border-radius:12px}
+  .portfolio-nav a{min-height:36px;padding:0 11px;font-size:.62rem}
+  .portfolio-nav .nav-hub{margin-left:0}
+  .portfolio-hero{grid-template-columns:1fr;width:94%;padding:22px;border-radius:18px;gap:20px}
+  .portfolio-hero h2{font-size:clamp(2.45rem,12vw,4rem)}
+  .portfolio-hero-art{min-height:185px}
+  .portfolio-art-mark{font-size:clamp(3.1rem,17vw,5rem)}
+  .portfolio-hero-actions{align-items:stretch}
+  .portfolio-hero-actions a{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .portfolio-nav a,.portfolio-hero-actions a{transition:none}
+  .portfolio-hero-actions a:hover{transform:none}
+}
+</style>
+
 </head>
 <body>
     <div class="bg-gradient"></div>
@@ -876,7 +980,35 @@
             <div class="ticker-content" id="tickerContent"></div>
         </div>
 
-        <section aria-labelledby="smoke-party-title" style="width:min(1200px,92%);margin:24px auto 36px;padding:clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;border:1px solid rgba(255,215,0,.35);border-radius:18px;background:linear-gradient(120deg,rgba(255,42,109,.11),rgba(0,255,247,.06),rgba(255,215,0,.08));box-shadow:0 16px 50px rgba(0,0,0,.28)">
+        <nav class="portfolio-nav" id="portfolioNavigation" aria-label="Navigation principale">
+            <a href="#header-social" id="ms-nav-social">Réseaux</a>
+            <a href="#header-edu" id="ms-nav-education">Savoirs</a>
+            <a href="#header-loc" id="ms-nav-congo">Congo & région</a>
+            <a href="#header-innov" id="ms-nav-innovation">Innovation</a>
+            <a href="#header-specimen" id="ms-nav-specimens">SP</a>
+            <a href="#header-news" id="ms-nav-watch">Veille</a>
+            <a class="nav-hub" href="hub/" id="ms-nav-hub">Centre officiel ↗</a>
+        </nav>
+
+        <section class="portfolio-hero reveal" id="portfolioHero" aria-labelledby="portfolioHeroTitle">
+            <div class="portfolio-hero-copy">
+                <p class="portfolio-hero-kicker">MORNING STARR MORGAN · UNIVERS OFFICIEL</p>
+                <h2 id="portfolioHeroTitle">Un univers.<span>Une signature.</span></h2>
+                <p class="portfolio-hero-description">Musique, culture, savoir et innovation se rencontrent ici. Découvre les projets, les idées et les espaces qui composent l'univers Morning Starr Morgan.</p>
+                <div class="portfolio-hero-actions">
+                    <a href="#header-social" id="ms-hero-explore">Explorer l'univers <span aria-hidden="true">↗</span></a>
+                    <a href="hub/" id="ms-hero-hub">Suivre & partager <span aria-hidden="true">↗</span></a>
+                </div>
+                <p class="portfolio-hero-note">ART · CULTURE · DIGITAL · VISION</p>
+            </div>
+            <div class="portfolio-hero-art" aria-hidden="true">
+                <div class="portfolio-art-meta"><span>MSM / OFFICIAL</span><span>ART & IDEAS</span></div>
+                <div class="portfolio-art-mark">MORNING<span>STARR</span></div>
+                <div class="portfolio-art-footer"><span>CRÉER · EXPLORER · TRANSMETTRE</span><strong>MM / 01</strong></div>
+            </div>
+        </section>
+
+        <section aria-labelledby="smoke-party-title" id="smoke-party-feature" style="width:min(1200px,92%);margin:24px auto 36px;padding:clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;border:1px solid rgba(255,215,0,.35);border-radius:18px;background:linear-gradient(120deg,rgba(255,42,109,.11),rgba(0,255,247,.06),rgba(255,215,0,.08));box-shadow:0 16px 50px rgba(0,0,0,.28)">
             <div style="flex:1 1 260px;min-width:0">
                 <p style="font-family:var(--font-display);font-size:.75rem;letter-spacing:.16em;color:var(--clr-accent);margin-bottom:8px">ÉVÉNEMENT EN VEDETTE · 31 DÉCEMBRE 2026</p>
                 <h2 id="smoke-party-title" style="font-family:var(--font-display);font-size:clamp(1.35rem,3vw,2rem);color:var(--clr-gold);margin-bottom:8px">SMOKE PARTY — NOUVELLE L'AN</h2>
@@ -1590,6 +1722,10 @@
         }
 
         function showDetail(item, type) {
+            // Keep the portfolio shell out of focused detail pages.
+            ['portfolioNavigation', 'portfolioHero', 'smoke-party-feature'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
             // Hide all grids and headers
             ['socialGrid', 'eduGrid', 'locGrid', 'innovGrid', 'specimenGrid', 'newsGrid'].forEach(id => {
                 document.getElementById(id).style.display = 'none';
@@ -1730,6 +1866,10 @@
         }
 
         backBtn.onclick = () => {
+            ['portfolioNavigation', 'portfolioHero'].forEach(id => {
+                document.getElementById(id).style.display = '';
+            });
+            document.getElementById('smoke-party-feature').style.display = 'flex';
             document.getElementById('detailView').style.display = 'none';
             backBtn.style.display = 'none';
 
