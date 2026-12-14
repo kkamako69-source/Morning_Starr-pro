@@ -843,7 +843,7 @@
   }
 }
 </style>
-    <link rel="stylesheet" href="assets/morning-starr-pro.css" data-brand-layer="morning-starr">
+    <link rel="stylesheet" href="brand-experience.css">
 </head>
 <body>
     <div class="bg-gradient"></div>
@@ -853,7 +853,7 @@
         <div class="logo-big">M</div>
         <h1 id="animatedTitle">Morning Starr Morgan</h1>
         <div class="language-selector">
-            <select id="langSelect">
+            <select id="langSelect" aria-label="Langue du site">
                 <option value="fr" selected>Français</option>
                 <option value="en">English</option>
                 <option value="ln">Lingala</option>
@@ -863,36 +863,44 @@
     </section>
 
     <div id="appContainer">
-        <nav class="navbar">
-            <div class="nav-brand">
-                <div class="nav-logo">M</div>
-                <span style="font-family: var(--font-display); font-weight: 700; color: var(--clr-gold);">MORNING STARR</span>
+        <nav class="navbar" aria-label="Navigation principale">
+            <a class="nav-brand" href="#ms-home" aria-label="Morning Starr Morgan — accueil">
+                <div class="nav-logo" aria-hidden="true">M</div>
+                <span>MORNING STARR</span>
+            </a>
+            <div class="ms-nav-links">
+                <a href="#header-social" data-ms-copy="navSocial">Réseaux</a>
+                <a href="#header-innov" data-ms-copy="navProjects">Projets & vision</a>
+                <a class="ms-nav-cta" href="hub/" data-ms-copy="navHub">Centre officiel ↗</a>
             </div>
-            <button class="back-btn" id="backBtn">RETOUR</button>
+            <button class="back-btn" id="backBtn" type="button">RETOUR</button>
         </nav>
-
-        <section class="ms-hero" aria-labelledby="ms-hero-title">
+        <main id="ms-main-content">
+        <section class="ms-hero" id="ms-home" aria-labelledby="ms-hero-title">
             <div class="ms-hero-copy">
-                <p class="ms-eyebrow">MORNING STARR MORGAN · UNIVERS OFFICIEL</p>
-                <h1 id="ms-hero-title">Créer. Explorer.<br><span>Évoluer.</span></h1>
-                <p class="ms-hero-description">Musique, culture, idées et projets : entre dans un univers où la créativité ouvre de nouvelles perspectives.</p>
+                <p class="ms-eyebrow" id="ms-hero-eyebrow">ART · MUSIQUE · CULTURE · VISION</p>
+                <h1 id="ms-hero-title">Morning Starr <span>Morgan</span></h1>
+                <p class="ms-hero-lead" id="ms-hero-lead">Un univers de création, d’idées et d’expression. Découvre les projets, les inspirations et les scènes qui composent mon identité artistique.</p>
                 <div class="ms-hero-actions">
-                    <a class="ms-hero-primary" href="#header-social">Découvrir l’univers</a>
-                    <a class="ms-hero-secondary" href="hub/">Centre officiel</a>
+                    <a class="ms-button ms-button-primary" id="ms-hero-explore" href="#header-social">Explorer l’univers <span aria-hidden="true">↘</span></a>
+                    <a class="ms-button ms-button-secondary" id="ms-hero-hub" href="hub/">Tous les liens officiels</a>
                 </div>
+                <p class="ms-hero-footnote">Origines : Pointe-Noire, Congo · Ouvert sur le monde</p>
             </div>
-            <div class="ms-hero-mark" aria-hidden="true">
-                <span>M</span>
-                <small>VISION · CRÉATION · ÉVOLUTION</small>
+            <div class="ms-hero-art" aria-hidden="true">
+                <div class="ms-orbit ms-orbit-one"></div>
+                <div class="ms-orbit ms-orbit-two"></div>
+                <div class="ms-monogram">M</div>
+                <div class="ms-art-caption"><span>01 / THE CREATIVE UNIVERSE</span><span>EST. MORNING STARR</span></div>
             </div>
         </section>
-
-        <nav class="ms-section-nav" aria-label="Explorer le site">
-            <a href="#header-social">Réseaux</a>
-            <a href="#header-innov">Vision</a>
-            <a href="#header-news">Découvertes</a>
-            <a href="#header-edu">Savoirs</a>
-            <a href="smoke-party/">Smoke Party</a>
+        <nav class="ms-category-nav" id="ms-category-nav" aria-label="Explorer les rubriques">
+            <a href="#header-social">01 <span data-ms-copy="socialLabel">Réseaux sociaux</span></a>
+            <a href="#header-edu">02 <span data-ms-copy="discoveryLabel">Découverte</span></a>
+            <a href="#header-loc">03 <span data-ms-copy="locationLabel">Localisation</span></a>
+            <a href="#header-innov">04 <span data-ms-copy="innovationLabel">Innovation</span></a>
+            <a href="#header-specimen">05 <span data-ms-copy="specimensLabel">Spécimens</span></a>
+            <a href="#header-news">06 <span data-ms-copy="newsLabel">Veille</span></a>
         </nav>
 
         <!-- Proverb Ticker -->
@@ -900,58 +908,60 @@
             <div class="ticker-content" id="tickerContent"></div>
         </div>
 
-        <section aria-labelledby="smoke-party-title" style="width:min(1200px,92%);margin:24px auto 36px;padding:clamp(18px,3vw,30px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;border:1px solid rgba(255,215,0,.35);border-radius:18px;background:linear-gradient(120deg,rgba(255,42,109,.11),rgba(0,255,247,.06),rgba(255,215,0,.08));box-shadow:0 16px 50px rgba(0,0,0,.28)">
-            <div style="flex:1 1 260px;min-width:0">
-                <p style="font-family:var(--font-display);font-size:.75rem;letter-spacing:.16em;color:var(--clr-accent);margin-bottom:8px">ÉVÉNEMENT EN VEDETTE · 31 DÉCEMBRE 2026</p>
-                <h2 id="smoke-party-title" style="font-family:var(--font-display);font-size:clamp(1.35rem,3vw,2rem);color:var(--clr-gold);margin-bottom:8px">SMOKE PARTY — NOUVELLE L'AN</h2>
-                <p style="color:var(--clr-text);opacity:.82;line-height:1.65;margin-bottom:12px">Morning Starr × Nandiro · réveillon et tournage du clip officiel pour accueillir 2027.</p>
-                <p style="color:var(--clr-gold);font-weight:700;margin-bottom:16px">Pass Standard : 2 000 FCFA · Pass VIP : 5 000 FCFA</p>
-                <a href="smoke-party/" target="_self" style="display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;background:var(--clr-gold);color:#08080c;text-decoration:none;font-weight:900">Découvrir l'événement et les tickets ↗</a>
+        <section class="ms-featured-event" aria-labelledby="smoke-party-title">
+            <div class="ms-event-copy">
+                <p class="ms-event-eyebrow"><span></span> ÉVÉNEMENT EN VEDETTE · 31 DÉCEMBRE 2026</p>
+                <h2 id="smoke-party-title">SMOKE PARTY <em>— NOUVELLE L'AN</em></h2>
+                <p class="ms-event-description">Morning Starr × Nandiro · un réveillon, un tournage et une nouvelle année en musique.</p>
+                <p class="ms-event-prices">STANDARD <strong>2 000 FCFA</strong><i></i> VIP <strong>5 000 FCFA</strong></p>
+                <a class="ms-event-link" href="smoke-party/">Découvrir l'événement et les tickets <span aria-hidden="true">↗</span></a>
             </div>
-            <img src="smoke-party/assets/smoke-party-poster.svg" alt="Affiche Smoke Party — Morning Starr et Nandiro" width="132" height="170" loading="lazy" style="width:132px;max-width:35vw;height:auto;object-fit:contain;border-radius:10px;flex:0 0 auto">
+            <a class="ms-event-poster" href="smoke-party/" aria-label="Voir l'affiche et les informations Smoke Party">
+                <img src="smoke-party/assets/smoke-party-poster.svg" alt="Affiche Smoke Party — Morning Starr et Nandiro" width="132" height="170" loading="lazy">
+            </a>
         </section>
 
         <div class="section-header reveal" id="header-social">
             <div class="section-line"></div>
-            <h2 class="section-title">Reseaux Sociaux</h2>
+            <h2 class="section-title">Réseaux & communauté</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="socialGrid"></main>
+        <div class="main-grid reveal" id="socialGrid"></div>
 
         <div class="section-header reveal" id="header-edu">
             <div class="section-line"></div>
-            <h2 class="section-title">Decouverte & Education</h2>
+            <h2 class="section-title">Découverte & éducation</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="eduGrid"></main>
+        <div class="main-grid reveal" id="eduGrid"></div>
 
         <div class="section-header reveal" id="header-loc">
             <div class="section-line"></div>
             <h2 class="section-title">Localisation</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="locGrid"></main>
+        <div class="main-grid reveal" id="locGrid"></div>
 
         <div class="section-header reveal" id="header-innov">
             <div class="section-line"></div>
             <h2 class="section-title">Innovation & Vision</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="innovGrid"></main>
+        <div class="main-grid reveal" id="innovGrid"></div>
 
         <div class="section-header reveal" id="header-specimen">
             <div class="section-line"></div>
-            <h2 class="section-title">Les Specimens (SP)</h2>
+            <h2 class="section-title">Les spécimens (SP)</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="specimenGrid"></main>
+        <div class="main-grid reveal" id="specimenGrid"></div>
 
         <div class="section-header reveal" id="header-news">
             <div class="section-line"></div>
             <h2 class="section-title">Veille & découvertes</h2>
             <div class="section-line"></div>
         </div>
-        <main class="main-grid reveal" id="newsGrid"></main>
+        <div class="main-grid reveal" id="newsGrid"></div>
 
         <section class="detail-view" id="detailView">
             <div class="profile-header">
@@ -1120,6 +1130,7 @@
         </section>
 
         <!-- Footer -->
+        </main>
         <footer class="footer">
             <div class="footer-brand">MORNING STARR MORGAN</div>
             <a class="btn-link" href="hub/">CENTRE OFFICIEL — SUIVRE &amp; PARTAGER</a>
@@ -1134,13 +1145,37 @@
 
     <script>
         const config = {
-            fr: { enter: "ENTRER DANS L’UNIVERS", back: "RETOUR", select: "Choisir la langue" },
-            en: { enter: "ENTER", back: "BACK", select: "Select Language" },
-            ln: { enter: "KOTA", back: "ZONGA", select: "Pona Monoko" }
+            fr: {
+                enter: "ENTRER", back: "RETOUR", select: "Choisir la langue",
+                heroEyebrow: "ART · MUSIQUE · CULTURE · VISION",
+                heroLead: "Un univers de création, d’idées et d’expression. Découvre les projets, les inspirations et les scènes qui composent mon identité artistique.",
+                heroExplore: "Explorer l’univers", heroHub: "Tous les liens officiels",
+                navSocial: "Réseaux", navProjects: "Projets & vision", navHub: "Centre officiel ↗",
+                socialLabel: "Réseaux sociaux", discoveryLabel: "Découverte", locationLabel: "Localisation",
+                innovationLabel: "Innovation", specimensLabel: "Spécimens", newsLabel: "Veille"
+            },
+            en: {
+                enter: "ENTER", back: "BACK", select: "Select language",
+                heroEyebrow: "ART · MUSIC · CULTURE · VISION",
+                heroLead: "A universe of creativity, ideas and expression. Explore the projects, inspirations and scenes that shape my artistic identity.",
+                heroExplore: "Explore the universe", heroHub: "All official links",
+                navSocial: "Social", navProjects: "Projects & vision", navHub: "Official hub ↗",
+                socialLabel: "Social networks", discoveryLabel: "Discovery", locationLabel: "Places",
+                innovationLabel: "Innovation", specimensLabel: "Specimens", newsLabel: "Insights"
+            },
+            ln: {
+                enter: "KOTA", back: "ZONGA", select: "Pona monoko",
+                heroEyebrow: "ART · MIZIKI · MABANZA · VISION",
+                heroLead: "Mokili ya bokeli, makanisi mpe komimonisa. Yeba misala, makanisi mpe makambo oyo etongaka bomoto na ngai ya bokeli.",
+                heroExplore: "Tala mokili na ngai", heroHub: "Ba lien nyonso ya solo",
+                navSocial: "Ba réseau", navProjects: "Misala & vision", navHub: "Esika ya officiel ↗",
+                socialLabel: "Ba réseau sociaux", discoveryLabel: "Boyebi", locationLabel: "Bisika",
+                innovationLabel: "Innovation", specimensLabel: "Ba spécimens", newsLabel: "Sango"
+            }
         };
 
         const socialData = [
-            { id: 'instagram', title: 'Instagram — statut du compte', url: 'hub/#instagram-status', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Instagram-icon-png-full-colour-900x900.png', quote: "Le compte d'origine est momentanement indisponible. Consulte le centre officiel pour les nouvelles.", author: "Information officielle" },
+            { id: 'instagram', title: 'Instagram — Morning Starr', url: 'https://www.instagram.com/morganmorgunshted/', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Instagram-icon-png-full-colour-900x900.png', quote: "Retrouve le profil Instagram communiqué pour le nouvel espace Morning Starr Morgan.", author: "Profil communiqué par l’artiste" },
             { id: 'youtube', title: 'YouTube', url: 'https://www.youtube.com/channel/UCoSHC89t7-sZjrKKsbKDx9w', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-YouTube-logo-png.png', quote: "La musique exprime ce qui ne peut etre dit.", author: "Victor Hugo" },
             { id: 'x', title: 'X (Twitter)', url: 'https://x.com/morgunshted9', img: 'https://img.freepik.com/free-vector/new-twitter-logo-x-icon-black-background_1017-45427.jpg', quote: "La liberte n'a pas de prix.", author: "Bob Marley" },
             { id: 'facebook', title: 'Facebook', url: 'https://facebook.com/morgan.mornigstarr', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Facebook-logo-blue-png.png', quote: "L'amitie est une ame en deux corps.", author: "Aristote" },
@@ -1538,17 +1573,10 @@
         const app = document.getElementById('appContainer');
         const backBtn = document.getElementById('backBtn');
 
-        // French is the default; the visitor can still choose English or Lingala.
+        // French is the default: the visitor can enter immediately and switch language later.
         if (!langSelect.value) langSelect.value = 'fr';
         enterBtn.textContent = config[langSelect.value].enter;
         enterBtn.classList.add('ready');
-
-        document.querySelector('.ms-section-nav').addEventListener('click', event => {
-            const link = event.target.closest('a[href^="#"]');
-            if (link && document.getElementById('detailView').style.display === 'block') {
-                backBtn.click();
-            }
-        });
 
         langSelect.addEventListener('change', () => {
             const lang = langSelect.value;
@@ -1566,6 +1594,20 @@
         function showApp() {
             const lang = localStorage.getItem('ms_lang') || 'fr';
             backBtn.textContent = config[lang].back;
+            const copy = config[lang];
+            const setText = (id, value) => {
+                const node = document.getElementById(id);
+                if (node && value) node.textContent = value;
+            };
+            setText("ms-hero-eyebrow", copy.heroEyebrow);
+            setText("ms-hero-lead", copy.heroLead);
+            setText("ms-hero-explore", copy.heroExplore);
+            setText("ms-hero-hub", copy.heroHub);
+            document.querySelectorAll("[data-ms-copy]").forEach((node) => {
+                const key = node.dataset.msCopy;
+                if (copy[key]) node.textContent = copy[key];
+            });
+
             intro.style.opacity = '0';
             setTimeout(() => {
                 intro.style.display = 'none';
@@ -1636,6 +1678,14 @@
         }
 
         function showDetail(item, type) {
+            // Keep the editorial shell out of focused detail pages.
+            ['ms-hero', 'ms-category-nav', 'smoke-party-title'].forEach(id => {
+                const node = document.getElementById(id);
+                if (node) {
+                    const section = id === 'smoke-party-title' ? node.closest('.ms-featured-event') : node;
+                    if (section) section.style.display = 'none';
+                }
+            });
             // Hide all grids and headers
             ['socialGrid', 'eduGrid', 'locGrid', 'innovGrid', 'specimenGrid', 'newsGrid'].forEach(id => {
                 document.getElementById(id).style.display = 'none';
@@ -1776,6 +1826,12 @@
         }
 
         backBtn.onclick = () => {
+            ['ms-hero', 'ms-category-nav'].forEach(id => {
+                const node = document.getElementById(id);
+                if (node) node.style.display = '';
+            });
+            const featuredEvent = document.querySelector('.ms-featured-event');
+            if (featuredEvent) featuredEvent.style.display = '';
             document.getElementById('detailView').style.display = 'none';
             backBtn.style.display = 'none';
 
@@ -1795,7 +1851,7 @@
         function initParticles() {
             const container = document.getElementById('particleContainer');
             if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            for(let i=0; i<16; i++) {
+            for(let i=0; i<18; i++) {
                 const p = document.createElement('div');
                 p.className = 'particle';
                 p.style.left = Math.random() * 100 + 'vw';
@@ -1824,7 +1880,7 @@
         function initScrollReveal() {
             const reveals = document.querySelectorAll('.reveal');
             if (!('IntersectionObserver' in window)) {
-                reveals.forEach(el => el.classList.add('active'));
+                reveals.forEach(element => element.classList.add('active'));
                 return;
             }
             const observer = new IntersectionObserver((entries) => {
