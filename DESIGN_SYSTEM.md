@@ -42,7 +42,7 @@ The visual identity keeps the established nocturnal canvas, cyan, gold and rose 
 
 ## Implementation
 
-`assets/morning-starr-pro.css` is loaded after the existing inline foundation styles. It centralizes the identity layer without changing the translation data, page routing, event links or social destinations. Keep new layout rules in this file instead of adding more scattered inline styles.
+`brand-experience.css` is the single loaded identity layer after the inline foundation styles. It centralizes the editorial home, navigation, event card and responsive system without changing the translation data, page routing, event links or social destinations. Keep new layout rules in this file instead of adding more scattered inline styles.
 
 ## Regression checks
 
