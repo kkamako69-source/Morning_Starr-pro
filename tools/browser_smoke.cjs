@@ -44,6 +44,7 @@ async function assertNoHorizontalOverflow(page, label) {
         width: Math.round(rect.width),
         scrollWidth: element.scrollWidth,
         clientWidth: element.clientWidth,
+        overflowX: style.overflowX,
         display: style.display,
         visibility: style.visibility,
         before: pseudo(before),
@@ -52,7 +53,9 @@ async function assertNoHorizontalOverflow(page, label) {
     }).filter((item) =>
       item.display !== "none" &&
       item.visibility !== "hidden" &&
-      (item.right > viewport + 2 || item.left < -2 || item.scrollWidth > item.clientWidth + 4)
+      (item.right > viewport + 2 ||
+       item.left < -2 ||
+       (item.scrollWidth > item.clientWidth + 4 && !["auto", "scroll"].includes(item.overflowX)))
     ).sort((a, b) => (b.right - viewport) - (a.right - viewport)).slice(0, 15);
 
     const box = (selector) => {
