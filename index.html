@@ -843,13 +843,15 @@
   }
 }
 </style>
+    <link rel="stylesheet" href="assets/artist-identity.css">
 </head>
 <body>
     <div class="bg-gradient"></div>
     <div class="particles" id="particleContainer"></div>
 
-    <section id="introScreen">
-        <div class="logo-big">M</div>
+    <section id="introScreen" aria-label="Entrée dans l’univers Morning Starr">
+        <div class="logo-big" aria-hidden="true">M</div>
+        <p class="intro-kicker">ARTISTE · MUSIQUE · VISION · CULTURE</p>
         <h1 id="animatedTitle">Morning Starr Morgan</h1>
         <div class="language-selector">
             <select id="langSelect">
@@ -863,13 +865,22 @@
     </section>
 
     <div id="appContainer">
-        <nav class="navbar">
-            <div class="nav-brand">
-                <div class="nav-logo">M</div>
-                <span style="font-family: var(--font-display); font-weight: 700; color: var(--clr-gold);">MORNING STARR</span>
-            </div>
-            <button class="back-btn" id="backBtn">RETOUR</button>
-        </nav>
+        <header class="navbar">
+            <a class="nav-brand" href="./" aria-label="Morning Starr Morgan, accueil">
+                <span class="nav-logo" aria-hidden="true">M</span>
+                <span class="nav-brand-copy"><strong>MORNING STARR</strong><small>MORGAN · ARTISTE INDÉPENDANT</small></span>
+            </a>
+            <nav class="primary-nav" aria-label="Navigation principale">
+                <a href="#header-social">Réseaux</a>
+                <a href="#header-edu">Savoirs</a>
+                <a href="#header-loc">Origines</a>
+                <a href="#header-innov">Vision</a>
+                <a href="#header-specimen">SP</a>
+                <a href="#header-news">Veille</a>
+                <a class="nav-hub-link" href="hub/">Tous les liens ↗</a>
+            </nav>
+            <button class="back-btn" id="backBtn" type="button">RETOUR</button>
+        </header>
 
         <!-- Proverb Ticker -->
         <div class="proverb-ticker reveal">
@@ -1116,7 +1127,7 @@
         };
 
         const socialData = [
-            { id: 'instagram', title: 'Instagram — statut du compte', url: 'hub/#instagram-status', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Instagram-icon-png-full-colour-900x900.png', quote: "Le compte d'origine est momentanement indisponible. Consulte le centre officiel pour les nouvelles.", author: "Information officielle" },
+            { id: 'instagram', title: 'Instagram — Morning Starr', url: 'https://www.instagram.com/morganmorgunshted/', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Instagram-icon-png-full-colour-900x900.png', quote: "Accède au profil Instagram que Morning Starr Morgan a communiqué pour son nouvel espace.", author: "Profil communiqué par l’artiste" },
             { id: 'youtube', title: 'YouTube', url: 'https://www.youtube.com/channel/UCoSHC89t7-sZjrKKsbKDx9w', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-YouTube-logo-png.png', quote: "La musique exprime ce qui ne peut etre dit.", author: "Victor Hugo" },
             { id: 'x', title: 'X (Twitter)', url: 'https://x.com/morgunshted9', img: 'https://img.freepik.com/free-vector/new-twitter-logo-x-icon-black-background_1017-45427.jpg', quote: "La liberte n'a pas de prix.", author: "Bob Marley" },
             { id: 'facebook', title: 'Facebook', url: 'https://facebook.com/morgan.mornigstarr', img: 'https://www.edigitalagency.com.au/wp-content/uploads/new-Facebook-logo-blue-png.png', quote: "L'amitie est une ame en deux corps.", author: "Aristote" },
