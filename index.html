@@ -1826,12 +1826,14 @@
         }
 
         backBtn.onclick = () => {
-            ['ms-home', 'ms-category-nav'].forEach(id => {
-                const node = document.getElementById(id);
-                if (node) node.style.display = '';
-            });
+            // Restore the editorial shell with its intended layout types rather than
+            // relying on an empty inline style after a detail view has hidden it.
+            const hero = document.getElementById('ms-home');
+            const sectionNav = document.getElementById('ms-category-nav');
             const featuredEvent = document.querySelector('.ms-featured-event');
-            if (featuredEvent) featuredEvent.style.display = '';
+            if (hero) hero.style.display = 'grid';
+            if (sectionNav) sectionNav.style.display = 'flex';
+            if (featuredEvent) featuredEvent.style.display = 'grid';
             document.getElementById('detailView').style.display = 'none';
             backBtn.style.display = 'none';
 
