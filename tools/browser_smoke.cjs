@@ -117,6 +117,7 @@ async function assertNoHorizontalOverflow(page, label) {
     await home.waitForURL("**/hub/");
     assert(await home.getByRole("heading", { name: /Un seul univers/i }).isVisible(), "Le hub officiel ne s'ouvre pas.");
     for (const href of [
+      "https://www.instagram.com/morganmorgunshted/",
       "https://www.tiktok.com/@bigmorning_starr",
       "https://www.youtube.com/channel/UCoSHC89t7-sZjrKKsbKDx9w",
       "https://kkamako69-source.github.io/punchi-battle/?utm_source=morning_starr_hub&utm_medium=owned_media&utm_campaign=community",
