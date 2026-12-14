@@ -853,9 +853,8 @@
         <div class="logo-big">M</div>
         <h1 id="animatedTitle">Morning Starr Morgan</h1>
         <div class="language-selector">
-            <select id="langSelect">
-                <option value="" disabled selected>Select Language / Langue</option>
-                <option value="fr">Francais</option>
+            <select id="langSelect" aria-label="Langue du site">
+                <option value="fr" selected>Français</option>
                 <option value="en">English</option>
                 <option value="ln">Lingala</option>
             </select>
@@ -1574,6 +1573,11 @@
         const app = document.getElementById('appContainer');
         const backBtn = document.getElementById('backBtn');
 
+        // French is the default: the visitor can enter immediately and switch language later.
+        if (!langSelect.value) langSelect.value = 'fr';
+        enterBtn.textContent = config[langSelect.value].enter;
+        enterBtn.classList.add('ready');
+
         langSelect.addEventListener('change', () => {
             const lang = langSelect.value;
             enterBtn.textContent = config[lang].enter;
@@ -1650,20 +1654,38 @@
                 }
 
                 card.className = cardClass;
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', 'Ouvrir : ' + item.title);
                 card.innerHTML = `
                     ${badgeHTML}
-                    <img src="${item.img}" class="card-img" alt="${item.title}">
+                    <img src="${item.img}" class="card-img" alt="${item.title}" loading="lazy" decoding="async">
                     <div class="card-body">
                         <h3 class="card-title">${item.title}</h3>
                         <p class="card-text">"${item.quote.substring(0, 40)}..."</p>
                     </div>
                 `;
-                card.onclick = () => showDetail(item, type);
+                const openCard = () => showDetail(item, type);
+                card.addEventListener('click', openCard);
+                card.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openCard();
+                    }
+                });
                 grid.appendChild(card);
             });
         }
 
         function showDetail(item, type) {
+            // Keep the editorial shell out of focused detail pages.
+            ['ms-hero', 'ms-category-nav', 'smoke-party-title'].forEach(id => {
+                const node = document.getElementById(id);
+                if (node) {
+                    const section = id === 'smoke-party-title' ? node.closest('.ms-featured-event') : node;
+                    if (section) section.style.display = 'none';
+                }
+            });
             // Hide all grids and headers
             ['socialGrid', 'eduGrid', 'locGrid', 'innovGrid', 'specimenGrid', 'newsGrid'].forEach(id => {
                 document.getElementById(id).style.display = 'none';
@@ -1804,6 +1826,12 @@
         }
 
         backBtn.onclick = () => {
+            ['ms-hero', 'ms-category-nav'].forEach(id => {
+                const node = document.getElementById(id);
+                if (node) node.style.display = '';
+            });
+            const featuredEvent = document.querySelector('.ms-featured-event');
+            if (featuredEvent) featuredEvent.style.display = '';
             document.getElementById('detailView').style.display = 'none';
             backBtn.style.display = 'none';
 
@@ -1822,7 +1850,8 @@
 
         function initParticles() {
             const container = document.getElementById('particleContainer');
-            for(let i=0; i<40; i++) {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            for(let i=0; i<18; i++) {
                 const p = document.createElement('div');
                 p.className = 'particle';
                 p.style.left = Math.random() * 100 + 'vw';
@@ -1850,6 +1879,10 @@
         // Scroll reveal
         function initScrollReveal() {
             const reveals = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                reveals.forEach(element => element.classList.add('active'));
+                return;
+            }
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
