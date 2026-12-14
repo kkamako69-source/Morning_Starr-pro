@@ -1825,30 +1825,51 @@
             window.scrollTo(0, 0);
         }
 
-        backBtn.onclick = () => {
-            // Restore the editorial shell with its intended layout types rather than
-            // relying on an empty inline style after a detail view has hidden it.
-            const hero = document.getElementById('ms-home');
-            const sectionNav = document.getElementById('ms-category-nav');
+        function restoreMainView() {
+            const home = document.getElementById('ms-home');
+            const categoryNav = document.getElementById('ms-category-nav');
             const featuredEvent = document.querySelector('.ms-featured-event');
-            if (hero) hero.style.display = 'grid';
-            if (sectionNav) sectionNav.style.display = 'flex';
-            if (featuredEvent) featuredEvent.style.display = 'grid';
-            document.getElementById('detailView').style.display = 'none';
+            const detailView = document.getElementById('detailView');
+
+            if (home) {
+                home.hidden = false;
+                home.style.display = 'grid';
+            }
+            if (categoryNav) {
+                categoryNav.hidden = false;
+                categoryNav.style.display = 'block';
+            }
+            if (featuredEvent) {
+                featuredEvent.hidden = false;
+                featuredEvent.style.display = 'block';
+            }
+            if (detailView) detailView.style.display = 'none';
             backBtn.style.display = 'none';
 
-            // Show all grids and headers
+            // Restore every public section hidden by showDetail().
             ['socialGrid', 'eduGrid', 'locGrid', 'innovGrid', 'specimenGrid', 'newsGrid'].forEach(id => {
-                document.getElementById(id).style.display = 'grid';
+                const grid = document.getElementById(id);
+                if (grid) {
+                    grid.hidden = false;
+                    grid.style.display = 'grid';
+                }
             });
             ['header-social', 'header-edu', 'header-loc', 'header-innov', 'header-specimen', 'header-news'].forEach(id => {
-                document.getElementById(id).style.display = 'flex';
+                const header = document.getElementById(id);
+                if (header) {
+                    header.hidden = false;
+                    header.style.display = 'flex';
+                }
             });
-            document.querySelector('.proverb-ticker').style.display = 'block';
-            document.querySelector('.footer').style.display = 'block';
+            const ticker = document.querySelector('.proverb-ticker');
+            const footer = document.querySelector('.footer');
+            if (ticker) ticker.style.display = 'block';
+            if (footer) footer.style.display = 'block';
 
-            window.scrollTo(0, 0);
-        };
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        backBtn.onclick = restoreMainView;
 
         function initParticles() {
             const container = document.getElementById('particleContainer');
