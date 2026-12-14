@@ -870,20 +870,21 @@
                 <span>MORNING STARR</span>
             </a>
             <div class="ms-nav-links">
-                <a href="#header-social">Réseaux</a>
-                <a href="#header-innov">Projets & vision</a>
-                <a class="ms-nav-cta" href="hub/">Centre officiel ↗</a>
+                <a href="#header-social" data-ms-copy="navSocial">Réseaux</a>
+                <a href="#header-innov" data-ms-copy="navProjects">Projets & vision</a>
+                <a class="ms-nav-cta" href="hub/" data-ms-copy="navHub">Centre officiel ↗</a>
             </div>
             <button class="back-btn" id="backBtn" type="button">RETOUR</button>
         </nav>
+        <main id="ms-main-content">
         <section class="ms-hero" id="ms-home" aria-labelledby="ms-hero-title">
             <div class="ms-hero-copy">
-                <p class="ms-eyebrow">ART · MUSIQUE · CULTURE · VISION</p>
+                <p class="ms-eyebrow" id="ms-hero-eyebrow">ART · MUSIQUE · CULTURE · VISION</p>
                 <h1 id="ms-hero-title">Morning Starr <span>Morgan</span></h1>
-                <p class="ms-hero-lead">Un univers de création, d’idées et d’expression. Découvre les projets, les inspirations et les scènes qui composent mon identité artistique.</p>
+                <p class="ms-hero-lead" id="ms-hero-lead">Un univers de création, d’idées et d’expression. Découvre les projets, les inspirations et les scènes qui composent mon identité artistique.</p>
                 <div class="ms-hero-actions">
-                    <a class="ms-button ms-button-primary" href="#header-social">Explorer l’univers <span aria-hidden="true">↘</span></a>
-                    <a class="ms-button ms-button-secondary" href="hub/">Tous les liens officiels</a>
+                    <a class="ms-button ms-button-primary" id="ms-hero-explore" href="#header-social">Explorer l’univers <span aria-hidden="true">↘</span></a>
+                    <a class="ms-button ms-button-secondary" id="ms-hero-hub" href="hub/">Tous les liens officiels</a>
                 </div>
                 <p class="ms-hero-footnote">Pointe-Noire, Congo · Ouvert sur le monde</p>
             </div>
@@ -895,12 +896,12 @@
             </div>
         </section>
         <nav class="ms-category-nav" aria-label="Explorer les rubriques">
-            <a href="#header-social">01 <span>Réseaux sociaux</span></a>
-            <a href="#header-edu">02 <span>Découverte</span></a>
-            <a href="#header-loc">03 <span>Localisation</span></a>
-            <a href="#header-innov">04 <span>Innovation</span></a>
-            <a href="#header-specimen">05 <span>Spécimens</span></a>
-            <a href="#header-news">06 <span>Veille</span></a>
+            <a href="#header-social">01 <span data-ms-copy="socialLabel">Réseaux sociaux</span></a>
+            <a href="#header-edu">02 <span data-ms-copy="discoveryLabel">Découverte</span></a>
+            <a href="#header-loc">03 <span data-ms-copy="locationLabel">Localisation</span></a>
+            <a href="#header-innov">04 <span data-ms-copy="innovationLabel">Innovation</span></a>
+            <a href="#header-specimen">05 <span data-ms-copy="specimensLabel">Spécimens</span></a>
+            <a href="#header-news">06 <span data-ms-copy="newsLabel">Veille</span></a>
         </nav>
 
         <!-- Proverb Ticker -->
@@ -1130,6 +1131,7 @@
         </section>
 
         <!-- Footer -->
+        </main>
         <footer class="footer">
             <div class="footer-brand">MORNING STARR MORGAN</div>
             <a class="btn-link" href="hub/">CENTRE OFFICIEL — SUIVRE &amp; PARTAGER</a>
@@ -1144,9 +1146,33 @@
 
     <script>
         const config = {
-            fr: { enter: "ENTRER", back: "RETOUR", select: "Choisir la langue" },
-            en: { enter: "ENTER", back: "BACK", select: "Select Language" },
-            ln: { enter: "KOTA", back: "ZONGA", select: "Pona Monoko" }
+            fr: {
+                enter: "ENTRER", back: "RETOUR", select: "Choisir la langue",
+                heroEyebrow: "ART · MUSIQUE · CULTURE · VISION",
+                heroLead: "Un univers de création, d’idées et d’expression. Découvre les projets, les inspirations et les scènes qui composent mon identité artistique.",
+                heroExplore: "Explorer l’univers", heroHub: "Tous les liens officiels",
+                navSocial: "Réseaux", navProjects: "Projets & vision", navHub: "Centre officiel ↗",
+                socialLabel: "Réseaux sociaux", discoveryLabel: "Découverte", locationLabel: "Localisation",
+                innovationLabel: "Innovation", specimensLabel: "Spécimens", newsLabel: "Veille"
+            },
+            en: {
+                enter: "ENTER", back: "BACK", select: "Select language",
+                heroEyebrow: "ART · MUSIC · CULTURE · VISION",
+                heroLead: "A universe of creativity, ideas and expression. Explore the projects, inspirations and scenes that shape my artistic identity.",
+                heroExplore: "Explore the universe", heroHub: "All official links",
+                navSocial: "Social", navProjects: "Projects & vision", navHub: "Official hub ↗",
+                socialLabel: "Social networks", discoveryLabel: "Discovery", locationLabel: "Places",
+                innovationLabel: "Innovation", specimensLabel: "Specimens", newsLabel: "Insights"
+            },
+            ln: {
+                enter: "KOTA", back: "ZONGA", select: "Pona monoko",
+                heroEyebrow: "ART · MIZIKI · MABANZA · VISION",
+                heroLead: "Mokili ya bokeli, makanisi mpe komimonisa. Yeba misala, makanisi mpe makambo oyo etongaka bomoto na ngai ya bokeli.",
+                heroExplore: "Tala mokili na ngai", heroHub: "Ba lien nyonso ya solo",
+                navSocial: "Ba réseau", navProjects: "Misala & vision", navHub: "Esika ya officiel ↗",
+                socialLabel: "Ba réseau sociaux", discoveryLabel: "Boyebi", locationLabel: "Bisika",
+                innovationLabel: "Innovation", specimensLabel: "Ba spécimens", newsLabel: "Sango"
+            }
         };
 
         const socialData = [
@@ -1564,6 +1590,20 @@
         function showApp() {
             const lang = localStorage.getItem('ms_lang') || 'fr';
             backBtn.textContent = config[lang].back;
+            const copy = config[lang];
+            const setText = (id, value) => {
+                const node = document.getElementById(id);
+                if (node && value) node.textContent = value;
+            };
+            setText("ms-hero-eyebrow", copy.heroEyebrow);
+            setText("ms-hero-lead", copy.heroLead);
+            setText("ms-hero-explore", copy.heroExplore);
+            setText("ms-hero-hub", copy.heroHub);
+            document.querySelectorAll("[data-ms-copy]").forEach((node) => {
+                const key = node.dataset.msCopy;
+                if (copy[key]) node.textContent = copy[key];
+            });
+
             intro.style.opacity = '0';
             setTimeout(() => {
                 intro.style.display = 'none';
