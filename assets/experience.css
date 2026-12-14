@@ -1,0 +1,53 @@
+/* Morning Starr Morgan — premium editorial experience layer */
+:root{--ms-line:rgba(232,236,244,.13);--ms-accent:#00f2ff;--ms-gold:#ffcc00}
+html{scroll-padding-top:100px}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.navbar{border-bottom:1px solid var(--ms-line);background:rgba(5,5,8,.88);box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.ms-hero{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,280px);
+ align-items:center;gap:clamp(1.25rem,4vw,4rem);width:min(1200px,92%);min-height:390px;
+ margin:105px auto 22px;padding:clamp(1.35rem,4vw,3.5rem);overflow:hidden;
+ border:1px solid rgba(0,242,255,.19);border-radius:28px;
+ background:radial-gradient(ellipse at 88% 16%,rgba(0,242,255,.15),transparent 35%),radial-gradient(ellipse at 12% 95%,rgba(255,0,85,.12),transparent 38%),linear-gradient(135deg,#10111b 0%,#08090e 72%);
+ box-shadow:0 28px 90px rgba(0,0,0,.34)
+}
+.ms-hero::before{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.22;pointer-events:none;
+ background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+ background-size:46px 46px;mask-image:linear-gradient(120deg,#000,transparent 80%)
+}
+.ms-hero-copy{min-width:0}
+.ms-eyebrow{margin:0 0 1rem;color:var(--ms-accent);font-size:.69rem;font-weight:800;letter-spacing:.2em}
+.ms-hero h1{margin:0;color:#f7f7fb;font-family:var(--font-display);font-size:clamp(2.4rem,6.6vw,5.45rem);font-weight:900;line-height:.98;letter-spacing:-.055em}
+.ms-hero h1 span{color:var(--ms-gold);text-shadow:0 0 32px rgba(255,204,0,.16)}
+.ms-hero-description{max-width:620px;margin:1.25rem 0 1.55rem;color:#b6bbc7;font-size:clamp(.93rem,1.5vw,1.08rem);line-height:1.75}
+.ms-hero-actions{display:flex;flex-wrap:wrap;gap:.7rem}
+.ms-hero-actions a{display:inline-flex;min-height:46px;align-items:center;justify-content:center;padding:.75rem 1.2rem;border:1px solid transparent;border-radius:999px;font-size:.82rem;font-weight:800;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.ms-hero-actions a:hover{transform:translateY(-2px)}
+.ms-hero-primary{background:var(--ms-gold);color:#111!important}
+.ms-hero-secondary{border-color:rgba(0,242,255,.35)!important;background:rgba(0,242,255,.07);color:#c8ffff!important}
+.ms-hero-mark{display:grid;justify-items:center;gap:.8rem;align-content:center;aspect-ratio:1;width:100%;max-width:255px;margin-inline:auto;border:1px solid rgba(255,204,0,.28);border-radius:32%;background:linear-gradient(145deg,rgba(255,204,0,.11),rgba(0,242,255,.08));box-shadow:inset 0 0 70px rgba(0,242,255,.045),0 20px 60px rgba(0,0,0,.3)}
+.ms-hero-mark span{color:transparent;background:linear-gradient(145deg,#fff,var(--ms-gold) 48%,var(--ms-accent));background-clip:text;-webkit-background-clip:text;font-family:var(--font-display);font-size:clamp(6rem,14vw,10rem);font-weight:900;line-height:.9}
+.ms-hero-mark small{color:#b4b9c2;font-size:.52rem;font-weight:800;letter-spacing:.16em;text-align:center}
+.ms-section-nav{position:sticky;top:80px;z-index:900;display:flex;width:max-content;max-width:92%;gap:.4rem;margin:0 auto 2rem;padding:.45rem;overflow-x:auto;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:rgba(8,9,14,.84);box-shadow:0 12px 35px rgba(0,0,0,.24);backdrop-filter:blur(16px);scrollbar-width:thin}
+.ms-section-nav a{flex:0 0 auto;padding:.65rem .95rem;border-radius:999px;color:#c1c5cf;font-size:.74rem;font-weight:700;text-decoration:none;transition:color .2s ease,background .2s ease}
+.ms-section-nav a:hover,.ms-section-nav a:focus-visible{color:#08090d;background:var(--ms-gold)}
+.section-header{scroll-margin-top:155px}
+.card{border:1px solid rgba(255,255,255,.09);background:linear-gradient(150deg,rgba(17,18,28,.98),rgba(10,11,17,.98));box-shadow:0 15px 40px rgba(0,0,0,.2)}
+.card:focus-visible{outline:3px solid var(--ms-accent);outline-offset:4px}
+.card-img{background:#11131b}
+.card-title{letter-spacing:.01em}
+#introScreen{background:radial-gradient(ellipse at 50% 38%,rgba(0,242,255,.09),transparent 42%),radial-gradient(ellipse at 50% 92%,rgba(255,204,0,.08),transparent 42%),#050508}
+#enterButton{min-width:220px;letter-spacing:.08em}
+#enterButton.ready{opacity:1;pointer-events:auto}
+:where(a,button,select,[role="button"]):focus-visible{outline:3px solid var(--ms-accent);outline-offset:3px}
+@media(max-width:720px){
+ .ms-hero{grid-template-columns:1fr;gap:1.2rem;min-height:0;margin-top:93px;padding:1.4rem;border-radius:20px}
+ .ms-hero-mark{width:125px;max-width:125px;border-radius:28px}
+ .ms-hero-mark span{font-size:5rem}
+ .ms-hero-mark small{font-size:.44rem}
+ .ms-section-nav{top:72px;width:92%;justify-content:flex-start;border-radius:15px}
+ .ms-section-nav a{padding:.62rem .78rem}
+ .section-header{scroll-margin-top:135px}
+}
+@media(prefers-reduced-motion:reduce){.ms-hero-actions a{transition:none}.ms-hero-actions a:hover{transform:none}}
