@@ -102,6 +102,11 @@ async function assertNoHorizontalOverflow(page, label) {
     const homeResponse = await home.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     assert(homeResponse && homeResponse.ok(), "Le site Morning Starr ne répond pas.");
     await home.locator("#introScreen").waitFor({ state: "visible" });
+    assert.equal(await home.locator("#langSelect").inputValue(), "fr", "Le français doit être sélectionné par défaut.");
+    assert(await home.locator("#enterButton").evaluate((element) => element.classList.contains("ready")), "L'entrée doit être disponible dès la première visite.");
+    assert.equal(await home.locator("#enterButton").innerText(), "ENTRER DANS L’UNIVERS");
+    assert.equal(await home.locator(".ms-hero").count(), 1, "Le hero éditorial doit être présent.");
+    assert.equal(await home.locator(".ms-section-nav a").count(), 5, "La navigation par rubriques doit être disponible.");
     assert.equal(
       await home.locator('link[rel="stylesheet"][href="assets/morning-starr-pro.css"]').count(),
       1,
@@ -116,7 +121,6 @@ async function assertNoHorizontalOverflow(page, label) {
       getComputedStyle(element).fontFamily
     );
     assert.match(displayFont, /Space Grotesk/i, "La typographie de marque doit utiliser Space Grotesk.");
-    await home.locator("#langSelect").selectOption("fr");
     await home.locator("#enterButton").click();
     await home.waitForFunction(
       () => getComputedStyle(document.querySelector("#appContainer")).display !== "none",
@@ -128,6 +132,17 @@ async function assertNoHorizontalOverflow(page, label) {
     await home.setViewportSize({ width: 320, height: 740 });
     await assertNoHorizontalOverflow(home, "la page principale sur écran 320px");
     await home.setViewportSize({ width: 390, height: 844 });
+
+    // Keyboard can open a card; the section navigation restores the main view.
+    const firstCard = home.locator("#socialGrid .card").first();
+    assert.equal(await firstCard.getAttribute("role"), "button");
+    assert.equal(await firstCard.getAttribute("tabindex"), "0");
+    await firstCard.focus();
+    await firstCard.press("Enter");
+    assert.equal(await home.locator("#detailView").evaluate((node) => getComputedStyle(node).display), "block");
+    await home.locator('.ms-section-nav a[href="#header-social"]').click();
+    assert.notEqual(await home.locator("#detailView").evaluate((node) => getComputedStyle(node).display), "block");
+    assert(await home.locator("#header-social").isVisible(), "La navigation doit ramener aux rubriques.");
     homeErrors.assertClean();
 
     await home.locator('a[href="hub/"]').click();
