@@ -127,7 +127,7 @@ async function assertNoHorizontalOverflow(page, label) {
       null,
       { timeout: 10_000 }
     );
-    assert(await home.locator('a[href="hub/"]').isVisible(), "Le lien du centre officiel n'est pas visible.");
+    assert(await home.locator(".ms-hero-secondary").isVisible(), "Le lien du centre officiel du hero n'est pas visible.");
     await assertNoHorizontalOverflow(home, "la page principale");
     await home.setViewportSize({ width: 320, height: 740 });
     await assertNoHorizontalOverflow(home, "la page principale sur écran 320px");
@@ -145,7 +145,7 @@ async function assertNoHorizontalOverflow(page, label) {
     assert(await home.locator("#header-social").isVisible(), "La navigation doit ramener aux rubriques.");
     homeErrors.assertClean();
 
-    await home.locator('a[href="hub/"]').click();
+    await home.locator(".ms-hero-secondary").click();
     await home.waitForURL("**/hub/");
     assert(await home.getByRole("heading", { name: /Un seul univers/i }).isVisible(), "Le hub officiel ne s'ouvre pas.");
     for (const href of [
