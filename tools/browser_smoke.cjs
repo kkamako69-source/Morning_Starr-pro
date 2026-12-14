@@ -131,6 +131,13 @@ async function assertNoHorizontalOverflow(page, label) {
     assert(await home.locator("#ms-category-nav").isHidden(), "La navigation des rubriques doit se masquer dans une fiche.");
     assert(await home.locator(".ms-featured-event").isHidden(), "L'événement vedette doit se masquer pendant l'ouverture d'une fiche.");
     await home.locator("#backBtn").click();
+    await home.waitForFunction(() => {
+      const hero = document.querySelector("#ms-home");
+      const sectionNav = document.querySelector("#ms-category-nav");
+      return hero && sectionNav &&
+        getComputedStyle(hero).display === "grid" &&
+        getComputedStyle(sectionNav).display === "flex";
+    }, null, { timeout: 5_000 });
     assert(await home.locator("#ms-home").isVisible(), "La couverture ne revient pas avec le bouton Retour.");
     assert(await home.locator("#ms-category-nav").isVisible(), "La navigation ne revient pas avec le bouton Retour.");
     assert(await home.locator(".ms-featured-event").isVisible(), "L'événement vedette ne revient pas avec le bouton Retour.");
