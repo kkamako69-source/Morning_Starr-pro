@@ -102,7 +102,8 @@ async function assertNoHorizontalOverflow(page, label) {
     const homeResponse = await home.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     assert(homeResponse && homeResponse.ok(), "Le site Morning Starr ne répond pas.");
     await home.locator("#introScreen").waitFor({ state: "visible" });
-    await home.locator("#langSelect").selectOption("fr");
+    assert.equal(await home.locator("#langSelect").inputValue(), "fr", "Le français doit être la langue initiale.");
+    assert((await home.locator("#enterButton").getAttribute("class") || "").includes("ready"), "L'entrée doit être accessible sans choix préalable de langue.");
     await home.locator("#enterButton").click();
     await home.waitForFunction(
       () => getComputedStyle(document.querySelector("#appContainer")).display !== "none",
@@ -116,6 +117,19 @@ async function assertNoHorizontalOverflow(page, label) {
       assert(await home.locator(`.ms-category-nav a[href="#${id}"]`).count(), `La rubrique ${id} n'est pas accessible depuis la navigation.`);
     }
     await assertNoHorizontalOverflow(home, "la page principale");
+
+    const firstCard = home.locator("#socialGrid .card").first();
+    await firstCard.waitFor({ state: "visible" });
+    await firstCard.focus();
+    await firstCard.press("Enter");
+    assert(await home.locator("#detailView").isVisible(), "La fiche d'un élément ne s'ouvre pas au clavier.");
+    assert(await home.locator("#ms-hero").isHidden(), "La couverture doit se masquer pendant l'ouverture d'une fiche.");
+    assert(await home.locator("#ms-category-nav").isHidden(), "La navigation des rubriques doit se masquer dans une fiche.");
+    assert(await home.locator(".ms-featured-event").isHidden(), "L'événement vedette doit se masquer pendant l'ouverture d'une fiche.");
+    await home.locator("#backBtn").click();
+    assert(await home.locator("#ms-hero").isVisible(), "La couverture ne revient pas avec le bouton Retour.");
+    assert(await home.locator("#ms-category-nav").isVisible(), "La navigation ne revient pas avec le bouton Retour.");
+    assert(await home.locator(".ms-featured-event").isVisible(), "L'événement vedette ne revient pas avec le bouton Retour.");
     homeErrors.assertClean();
 
     await home.locator(".ms-nav-links .ms-nav-cta").click();
@@ -135,6 +149,7 @@ async function assertNoHorizontalOverflow(page, label) {
     // Lingala option -> localized interface controls.
     const lingala = await context.newPage();
     const lingalaErrors = await watchPage(lingala, "Morning Starr en Lingala");
+    await lingala.emulateMedia({ reducedMotion: "reduce" });
     await lingala.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     await lingala.locator("#langSelect").selectOption("ln");
     assert.equal(await lingala.locator("#enterButton").innerText(), "KOTA");
@@ -147,6 +162,7 @@ async function assertNoHorizontalOverflow(page, label) {
     assert.equal(await lingala.locator("#backBtn").innerText(), "ZONGA");
     assert((await lingala.locator("#ms-hero-lead").innerText()).startsWith("Mokili"), "Le texte principal du hero n'est pas traduit en Lingala.");
     assert.equal(await lingala.locator('[data-ms-copy="navHub"]').innerText(), "Esika ya officiel ↗");
+    assert.equal(await lingala.locator("#particleContainer .particle").count(), 0, "Les particules doivent être désactivées en mode réduction des animations.");
     await assertNoHorizontalOverflow(lingala, "l'introduction Lingala");
     lingalaErrors.assertClean();
 
