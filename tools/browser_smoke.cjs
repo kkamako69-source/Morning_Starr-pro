@@ -102,6 +102,20 @@ async function assertNoHorizontalOverflow(page, label) {
     const homeResponse = await home.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     assert(homeResponse && homeResponse.ok(), "Le site Morning Starr ne répond pas.");
     await home.locator("#introScreen").waitFor({ state: "visible" });
+    assert.equal(
+      await home.locator('link[rel="stylesheet"][href="assets/morning-starr-pro.css"]').count(),
+      1,
+      "La feuille de style éditoriale Morning Starr n'est pas référencée."
+    );
+    await home.waitForFunction(
+      () => Boolean(document.querySelector('link[href="assets/morning-starr-pro.css"]')?.sheet),
+      null,
+      { timeout: 10_000 }
+    );
+    const displayFont = await home.locator("#animatedTitle").evaluate((element) =>
+      getComputedStyle(element).fontFamily
+    );
+    assert.match(displayFont, /Space Grotesk/i, "La typographie de marque doit utiliser Space Grotesk.");
     await home.locator("#langSelect").selectOption("fr");
     await home.locator("#enterButton").click();
     await home.waitForFunction(
@@ -111,6 +125,9 @@ async function assertNoHorizontalOverflow(page, label) {
     );
     assert(await home.locator('a[href="hub/"]').isVisible(), "Le lien du centre officiel n'est pas visible.");
     await assertNoHorizontalOverflow(home, "la page principale");
+    await home.setViewportSize({ width: 320, height: 740 });
+    await assertNoHorizontalOverflow(home, "la page principale sur écran 320px");
+    await home.setViewportSize({ width: 390, height: 844 });
     homeErrors.assertClean();
 
     await home.locator('a[href="hub/"]').click();
