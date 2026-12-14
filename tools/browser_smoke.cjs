@@ -112,6 +112,7 @@ async function assertNoHorizontalOverflow(page, label) {
     );
     assert(await home.locator(".ms-nav-links .ms-nav-cta").isVisible(), "Le lien du centre officiel n'est pas visible.");
     assert(await home.locator(".ms-hero").isVisible(), "La nouvelle présentation Morning Starr n'est pas visible.");
+    assert(await home.locator("#ms-category-nav").isVisible(), "La navigation des rubriques n'est pas visible.");
     assert(await home.locator("#ms-hero-title").innerText().then((text) => /Morning Starr.*Morgan/s.test(text)), "Le titre principal de l'artiste est absent.");
     for (const id of ["header-social", "header-edu", "header-loc", "header-innov", "header-specimen", "header-news"]) {
       assert(await home.locator(`.ms-category-nav a[href="#${id}"]`).count(), `La rubrique ${id} n'est pas accessible depuis la navigation.`);
