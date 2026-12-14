@@ -109,6 +109,14 @@ async function assertNoHorizontalOverflow(page, label) {
       null,
       { timeout: 10_000 }
     );
+    assert(await home.locator("#portfolioHero").isVisible(), "La vitrine artistique principale n'est pas visible.");
+    assert(await home.locator("#portfolioHeroTitle").innerText().includes("Une signature."), "Le titre de la vitrine artistique est absent.");
+    for (const id of ["ms-nav-social", "ms-nav-education", "ms-nav-congo", "ms-nav-innovation", "ms-nav-specimens", "ms-nav-watch", "ms-nav-hub"]) {
+      assert(await home.locator("#" + id).isVisible(), "Entrée de navigation absente : " + id);
+    }
+    await home.locator("#ms-nav-innovation").click();
+    await home.waitForURL("**/#header-innov");
+    assert(await home.locator("#header-innov").isVisible(), "Le lien de navigation Innovation ne mène pas à sa rubrique.");
     assert(await home.locator('a[href="hub/"]').isVisible(), "Le lien du centre officiel n'est pas visible.");
     await assertNoHorizontalOverflow(home, "la page principale");
     homeErrors.assertClean();
