@@ -1679,7 +1679,7 @@
 
         function showDetail(item, type) {
             // Keep the editorial shell out of focused detail pages.
-            ['ms-hero', 'ms-category-nav', 'smoke-party-title'].forEach(id => {
+            ['ms-home', 'ms-category-nav', 'smoke-party-title'].forEach(id => {
                 const node = document.getElementById(id);
                 if (node) {
                     const section = id === 'smoke-party-title' ? node.closest('.ms-featured-event') : node;
@@ -1826,7 +1826,7 @@
         }
 
         backBtn.onclick = () => {
-            ['ms-hero', 'ms-category-nav'].forEach(id => {
+            ['ms-home', 'ms-category-nav'].forEach(id => {
                 const node = document.getElementById(id);
                 if (node) node.style.display = '';
             });
