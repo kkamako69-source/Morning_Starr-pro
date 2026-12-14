@@ -145,8 +145,26 @@ async function assertNoHorizontalOverflow(page, label) {
       { timeout: 10_000 }
     );
     assert.equal(await lingala.locator("#backBtn").innerText(), "ZONGA");
+    assert((await lingala.locator("#ms-hero-lead").innerText()).startsWith("Mokili"), "Le texte principal du hero n'est pas traduit en Lingala.");
+    assert.equal(await lingala.locator('[data-ms-copy="navHub"]').innerText(), "Esika ya officiel ↗");
     await assertNoHorizontalOverflow(lingala, "l'introduction Lingala");
     lingalaErrors.assertClean();
+
+    // English landing copy remains available through the language gate.
+    const english = await context.newPage();
+    const englishErrors = await watchPage(english, "Morning Starr in English");
+    await english.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await english.locator("#langSelect").selectOption("en");
+    await english.locator("#enterButton").click();
+    await english.waitForFunction(
+      () => getComputedStyle(document.querySelector("#appContainer")).display !== "none",
+      null,
+      { timeout: 10_000 }
+    );
+    assert((await english.locator("#ms-hero-lead").innerText()).startsWith("A universe"), "The English hero copy is not localized.");
+    assert.equal(await english.locator('[data-ms-copy="navHub"]').innerText(), "Official hub ↗");
+    await assertNoHorizontalOverflow(english, "the English landing page");
+    englishErrors.assertClean();
 
     // Smoke Party mobile menu and ticket information (do not activate WhatsApp purchase links).
     const event = await context.newPage();
