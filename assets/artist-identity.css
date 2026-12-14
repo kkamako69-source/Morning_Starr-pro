@@ -1,0 +1,36 @@
+/* Morning Starr — editorial artist identity */
+:root{--ms-ink:#0b100d;--ms-paper:#f2efe6;--ms-muted:#b5b9ac;--ms-acid:#cce59b;--ms-copper:#d7b98a;--ms-line:rgba(242,239,230,.14)}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{background:var(--ms-ink);color:var(--ms-paper);font-family:"Space Grotesk",system-ui,sans-serif}
+#introScreen{gap:1.35rem;padding:2rem 1.25rem;background:radial-gradient(ellipse at 50% 22%,rgba(204,229,155,.12),transparent 40%),radial-gradient(ellipse at 82% 82%,rgba(215,185,138,.09),transparent 34%),var(--ms-ink)}
+.logo-big{width:116px;height:116px;border:1px solid rgba(204,229,155,.72);border-radius:50%;background:transparent;color:var(--ms-paper);font-family:"Cinzel",serif;font-size:4.6rem;font-weight:700;box-shadow:0 0 0 10px rgba(204,229,155,.035),0 18px 65px rgba(0,0,0,.35);animation:none}
+.intro-kicker{margin:0;color:var(--ms-acid);font-size:.65rem;font-weight:800;letter-spacing:.24em;text-align:center}
+#animatedTitle{max-width:900px;margin:0;color:var(--ms-paper);background:none;-webkit-text-fill-color:currentColor;font-family:"Cinzel",Georgia,serif;font-size:clamp(2rem,6vw,4.4rem);font-weight:700;line-height:1.12;letter-spacing:.045em;text-transform:uppercase;animation:none}
+.language-selector{gap:1rem;padding:1.2rem 1.3rem;border:1px solid var(--ms-line);border-radius:18px;background:rgba(255,255,255,.025);backdrop-filter:blur(14px)}
+.language-selector select{min-width:min(280px,76vw);border:1px solid rgba(204,229,155,.38);border-radius:8px;background:#151d17;color:var(--ms-paper);font-size:.9rem}
+#enterButton{min-width:200px;padding:.95rem 1.7rem;border:1px solid var(--ms-acid);border-radius:8px;background:var(--ms-acid);color:#10170d;font-family:"Space Grotesk",sans-serif;font-size:.78rem;font-weight:900;letter-spacing:.18em;opacity:.45;transition:transform .2s,background .2s,box-shadow .2s}
+#enterButton.ready{opacity:1;box-shadow:0 12px 32px rgba(204,229,155,.14)}
+#enterButton.ready:hover{transform:translateY(-2px);background:#dff3b5}
+.navbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:1.2rem;width:min(1240px,94%);min-height:82px;margin:0 auto;padding:12px 0;border-bottom:1px solid var(--ms-line);background:rgba(11,16,13,.92);backdrop-filter:blur(18px)}
+.nav-brand{display:flex;align-items:center;gap:12px;min-width:max-content;color:var(--ms-paper);text-decoration:none}
+.nav-logo{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--ms-acid);border-radius:50%;color:var(--ms-acid);font-family:"Cinzel",serif;font-size:1.35rem;font-weight:700}
+.nav-brand-copy{display:grid;gap:2px}.nav-brand-copy strong{font-family:"Cinzel",serif;font-size:.78rem;letter-spacing:.16em}.nav-brand-copy small{color:var(--ms-muted);font-family:"DM Mono",monospace;font-size:.54rem;letter-spacing:.12em}
+.primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,20px);min-width:0;overflow-x:auto;scrollbar-width:none}.primary-nav::-webkit-scrollbar{display:none}
+.primary-nav a{flex:0 0 auto;color:#c7c9bd;text-decoration:none;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;transition:color .18s}.primary-nav a:hover,.primary-nav a:focus-visible{color:var(--ms-acid)}
+.primary-nav .nav-hub-link{padding:9px 12px;border:1px solid rgba(204,229,155,.55);border-radius:4px;color:var(--ms-acid)}
+.back-btn{flex:0 0 auto;border:1px solid var(--ms-line);border-radius:4px;background:transparent;color:var(--ms-paper);font:700 .62rem "DM Mono",monospace;letter-spacing:.14em;padding:10px 12px}
+.section-header{width:min(1240px,92%);margin:76px auto 22px;gap:18px}.section-line{height:1px;background:linear-gradient(90deg,transparent,rgba(204,229,155,.45),transparent)}
+.section-title{font-family:"Cinzel",Georgia,serif;font-size:clamp(1rem,2vw,1.45rem);font-weight:700;letter-spacing:.09em;color:var(--ms-paper)}
+.main-grid{width:min(1240px,92%);margin:0 auto 54px;gap:16px}
+.card,.innovator-card,.education-card,.location-card,.specimen-card,.news-card{border:1px solid var(--ms-line);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:0 14px 45px rgba(0,0,0,.16);transition:transform .22s,border-color .22s,background .22s}
+.card:hover,.innovator-card:hover,.education-card:hover,.location-card:hover,.specimen-card:hover,.news-card:hover{transform:translateY(-4px);border-color:rgba(204,229,155,.55);background:linear-gradient(145deg,rgba(204,229,155,.08),rgba(255,255,255,.025))}
+.card-title,.investor-name,.secret-title{font-family:"Cinzel",Georgia,serif;color:var(--ms-paper)}
+.card-text,.factor-desc,.trait-card,.secret-desc{color:var(--ms-muted)}
+.badge-elite,.badge-edu,.badge-loc,.badge-specimen,.badge-news{border-radius:3px;background:var(--ms-acid);color:#10170d;font-weight:900;letter-spacing:.1em}
+.btn-link{border:1px solid rgba(204,229,155,.55);border-radius:4px;background:transparent;color:var(--ms-acid);letter-spacing:.12em}
+.btn-link:hover{background:var(--ms-acid);color:#10170d}
+.quote-box,.power-quote{border-left:2px solid var(--ms-copper);background:rgba(215,185,138,.055)}
+:focus-visible{outline:3px solid var(--ms-acid);outline-offset:3px}
+@media(max-width:920px){.navbar{flex-wrap:wrap;gap:.7rem;padding:10px 0}.primary-nav{order:3;width:100%;justify-content:flex-start;padding:7px 0}.nav-brand{margin-right:auto}.section-header{margin-top:56px}}
+@media(max-width:560px){.navbar{width:92%;min-height:0}.nav-logo{width:34px;height:34px}.nav-brand-copy strong{font-size:.7rem}.nav-brand-copy small{font-size:.48rem}.back-btn{padding:8px 10px}.primary-nav a{font-size:.58rem}.main-grid{width:92%;grid-template-columns:1fr}.section-header{width:92%;gap:10px}.intro-kicker{font-size:.56rem;letter-spacing:.15em}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
