@@ -136,6 +136,7 @@ async function assertNoHorizontalOverflow(page, label) {
     await home.waitForURL("**/hub/");
     assert(await home.getByRole("heading", { name: /Un seul univers/i }).isVisible(), "Le hub officiel ne s'ouvre pas.");
     for (const href of [
+      "https://www.instagram.com/morganmorgunshted/",
       "https://www.tiktok.com/@bigmorning_starr",
       "https://www.youtube.com/channel/UCoSHC89t7-sZjrKKsbKDx9w",
       "https://kkamako69-source.github.io/punchi-battle/?utm_source=morning_starr_hub&utm_medium=owned_media&utm_campaign=community",
@@ -143,6 +144,11 @@ async function assertNoHorizontalOverflow(page, label) {
     ]) {
       assert(await home.locator(`a[href="${href}"]`).count(), `Lien du hub absent: ${href}`);
     }
+    assert(
+      !(await home.getByText(/compte Instagram d'origine est momentanément indisponible/i).count()),
+      "Le hub ne doit plus afficher un ancien statut Instagram."
+    );
+    assert(await home.getByRole("heading", { name: "Instagram", exact: true }).isVisible(), "La carte Instagram n'est pas visible dans le hub.");
     await assertNoHorizontalOverflow(home, "le centre officiel");
     homeErrors.assertClean();
 
