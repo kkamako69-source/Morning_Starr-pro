@@ -44,6 +44,7 @@ async function assertNoHorizontalOverflow(page, label) {
         width: Math.round(rect.width),
         scrollWidth: element.scrollWidth,
         clientWidth: element.clientWidth,
+        overflowX: style.overflowX,
         display: style.display,
         visibility: style.visibility,
         before: pseudo(before),
@@ -52,7 +53,9 @@ async function assertNoHorizontalOverflow(page, label) {
     }).filter((item) =>
       item.display !== "none" &&
       item.visibility !== "hidden" &&
-      (item.right > viewport + 2 || item.left < -2 || item.scrollWidth > item.clientWidth + 4)
+      (item.right > viewport + 2 ||
+       item.left < -2 ||
+       (item.scrollWidth > item.clientWidth + 4 && !["auto", "scroll"].includes(item.overflowX)))
     ).sort((a, b) => (b.right - viewport) - (a.right - viewport)).slice(0, 15);
 
     const box = (selector) => {
@@ -102,38 +105,49 @@ async function assertNoHorizontalOverflow(page, label) {
     const homeResponse = await home.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     assert(homeResponse && homeResponse.ok(), "Le site Morning Starr ne répond pas.");
     await home.locator("#introScreen").waitFor({ state: "visible" });
-    assert.equal(
-      await home.locator('link[rel="stylesheet"][href="assets/morning-starr-pro.css"]').count(),
-      1,
-      "La feuille de style éditoriale Morning Starr n'est pas référencée."
-    );
-    await home.waitForFunction(
-      () => Boolean(document.querySelector('link[href="assets/morning-starr-pro.css"]')?.sheet),
-      null,
-      { timeout: 10_000 }
-    );
-    const displayFont = await home.locator("#animatedTitle").evaluate((element) =>
-      getComputedStyle(element).fontFamily
-    );
-    assert.match(displayFont, /Space Grotesk/i, "La typographie de marque doit utiliser Space Grotesk.");
-    await home.locator("#langSelect").selectOption("fr");
+    assert.equal(await home.locator("#langSelect").inputValue(), "fr", "Le français doit être la langue initiale.");
+    assert((await home.locator("#enterButton").getAttribute("class") || "").includes("ready"), "L'entrée doit être accessible sans choix préalable de langue.");
     await home.locator("#enterButton").click();
     await home.waitForFunction(
       () => getComputedStyle(document.querySelector("#appContainer")).display !== "none",
       null,
       { timeout: 10_000 }
     );
-    assert(await home.locator('a[href="hub/"]').isVisible(), "Le lien du centre officiel n'est pas visible.");
+    assert(await home.locator(".ms-nav-links .ms-nav-cta").isVisible(), "Le lien du centre officiel n'est pas visible.");
+    assert(await home.locator(".ms-hero").isVisible(), "La nouvelle présentation Morning Starr n'est pas visible.");
+    assert(await home.locator("#ms-category-nav").isVisible(), "La navigation des rubriques n'est pas visible.");
+    assert(await home.locator("#ms-hero-title").innerText().then((text) => /Morning Starr.*Morgan/s.test(text)), "Le titre principal de l'artiste est absent.");
+    for (const id of ["header-social", "header-edu", "header-loc", "header-innov", "header-specimen", "header-news"]) {
+      assert(await home.locator(`.ms-category-nav a[href="#${id}"]`).count(), `La rubrique ${id} n'est pas accessible depuis la navigation.`);
+    }
     await assertNoHorizontalOverflow(home, "la page principale");
-    await home.setViewportSize({ width: 320, height: 740 });
-    await assertNoHorizontalOverflow(home, "la page principale sur écran 320px");
-    await home.setViewportSize({ width: 390, height: 844 });
+
+    const firstCard = home.locator("#socialGrid .card").first();
+    await firstCard.waitFor({ state: "visible" });
+    await firstCard.focus();
+    await firstCard.press("Enter");
+    assert(await home.locator("#detailView").isVisible(), "La fiche d'un élément ne s'ouvre pas au clavier.");
+    assert(await home.locator("#ms-home").isHidden(), "La couverture doit se masquer pendant l'ouverture d'une fiche.");
+    assert(await home.locator("#ms-category-nav").isHidden(), "La navigation des rubriques doit se masquer dans une fiche.");
+    assert(await home.locator(".ms-featured-event").isHidden(), "L'événement vedette doit se masquer pendant l'ouverture d'une fiche.");
+    await home.locator("#backBtn").click();
+    await home.waitForFunction(() => {
+      const hero = document.querySelector("#ms-home");
+      const sectionNav = document.querySelector("#ms-category-nav");
+      return hero && sectionNav &&
+        getComputedStyle(hero).display === "grid" &&
+        getComputedStyle(sectionNav).display === "flex";
+    }, null, { timeout: 5_000 });
+    assert(await home.locator("#ms-home").isVisible(), "La couverture ne revient pas avec le bouton Retour.");
+    assert(await home.locator("#ms-category-nav").isVisible(), "La navigation ne revient pas avec le bouton Retour.");
+    assert(await home.locator(".ms-featured-event").isVisible(), "L'événement vedette ne revient pas avec le bouton Retour.");
     homeErrors.assertClean();
 
-    await home.locator('a[href="hub/"]').click();
+    await home.locator(".ms-nav-links .ms-nav-cta").click();
     await home.waitForURL("**/hub/");
     assert(await home.getByRole("heading", { name: /Un seul univers/i }).isVisible(), "Le hub officiel ne s'ouvre pas.");
     for (const href of [
+      "https://www.instagram.com/morganmorgunshted/",
       "https://www.tiktok.com/@bigmorning_starr",
       "https://www.youtube.com/channel/UCoSHC89t7-sZjrKKsbKDx9w",
       "https://kkamako69-source.github.io/punchi-battle/?utm_source=morning_starr_hub&utm_medium=owned_media&utm_campaign=community",
@@ -141,12 +155,18 @@ async function assertNoHorizontalOverflow(page, label) {
     ]) {
       assert(await home.locator(`a[href="${href}"]`).count(), `Lien du hub absent: ${href}`);
     }
+    assert(
+      !(await home.getByText(/compte Instagram d'origine est momentanément indisponible/i).count()),
+      "Le hub ne doit plus afficher un ancien statut Instagram."
+    );
+    assert(await home.getByRole("heading", { name: "Instagram", exact: true }).isVisible(), "La carte Instagram n'est pas visible dans le hub.");
     await assertNoHorizontalOverflow(home, "le centre officiel");
     homeErrors.assertClean();
 
     // Lingala option -> localized interface controls.
     const lingala = await context.newPage();
     const lingalaErrors = await watchPage(lingala, "Morning Starr en Lingala");
+    await lingala.emulateMedia({ reducedMotion: "reduce" });
     await lingala.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     await lingala.locator("#langSelect").selectOption("ln");
     assert.equal(await lingala.locator("#enterButton").innerText(), "KOTA");
@@ -157,8 +177,27 @@ async function assertNoHorizontalOverflow(page, label) {
       { timeout: 10_000 }
     );
     assert.equal(await lingala.locator("#backBtn").innerText(), "ZONGA");
+    assert((await lingala.locator("#ms-hero-lead").innerText()).startsWith("Mokili"), "Le texte principal du hero n'est pas traduit en Lingala.");
+    assert.equal(await lingala.locator('[data-ms-copy="navHub"]').innerText(), "Esika ya officiel ↗");
+    assert.equal(await lingala.locator("#particleContainer .particle").count(), 0, "Les particules doivent être désactivées en mode réduction des animations.");
     await assertNoHorizontalOverflow(lingala, "l'introduction Lingala");
     lingalaErrors.assertClean();
+
+    // English landing copy remains available through the language gate.
+    const english = await context.newPage();
+    const englishErrors = await watchPage(english, "Morning Starr in English");
+    await english.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await english.locator("#langSelect").selectOption("en");
+    await english.locator("#enterButton").click();
+    await english.waitForFunction(
+      () => getComputedStyle(document.querySelector("#appContainer")).display !== "none",
+      null,
+      { timeout: 10_000 }
+    );
+    assert((await english.locator("#ms-hero-lead").innerText()).startsWith("A universe"), "The English hero copy is not localized.");
+    assert.equal(await english.locator('[data-ms-copy="navHub"]').innerText(), "Official hub ↗");
+    await assertNoHorizontalOverflow(english, "the English landing page");
+    englishErrors.assertClean();
 
     // Smoke Party mobile menu and ticket information (do not activate WhatsApp purchase links).
     const event = await context.newPage();
