@@ -26,7 +26,7 @@ The visual identity keeps the established nocturnal canvas, cyan, gold and rose 
 
 ## Page patterns
 
-- The language selector remains the first interaction and continues to support French, English and Lingala.
+- The language selector remains available in French, English and Lingala; French is preselected so first-time visitors can enter without an extra selection step.
 - The official home keeps the Smoke Party feature but presents it as an editorial event card rather than a competing banner.
 - Content sections use a consistent two-column desktop grid and a single-column mobile layout.
 - Detail views use one clear surface, image, title, source link and supporting content.
@@ -47,3 +47,12 @@ The visual identity keeps the established nocturnal canvas, cyan, gold and rose 
 ## Regression checks
 
 The Playwright smoke test verifies stylesheet loading, the Space Grotesk display font, French/Lingala entry, the official hub links, Smoke Party navigation and ticket details, no JavaScript errors, and no horizontal overflow at 390px and 320px.
+
+
+## Editorial landing and section navigation
+
+- The home page opens with a short editorial hero using the official monogram rather than an invented portrait.
+- The section bar links to social channels, innovation, discoveries, knowledge and Smoke Party.
+- If a visitor opens a detail card and then chooses a section link, the detail view is closed before the anchor navigation.
+- Cards can be opened by mouse, Enter or Space; their images are lazy-loaded and decoded asynchronously.
+- Particle decoration is reduced and disabled when the device requests reduced motion.
