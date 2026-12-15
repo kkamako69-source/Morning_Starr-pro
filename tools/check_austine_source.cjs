@@ -87,6 +87,11 @@ assert.ok(media.includes("readMediaJsonBody(req,16*1024)"), "Media build request
 assert.ok(media.includes("body.videos.length>3"), "Media builds must cap source video count");
 assert.ok(media.includes("body.segmentSeconds"), "Media build must use a typed JSON duration field");
 assert.ok(media.includes('if(!/^[a-f0-9]{24}\\.json$/.test(manifestId))'), "Manifest keys must match exactly 24 hex characters plus .json");
-assert.equal((media.match(/Bun\\.serve\\(/g)||[]).length,1, "Media Master must start exactly one HTTP server");
+assert.equal(media.split("Bun.serve(").length-1,1, "Media Master must start exactly one HTTP server");
 
 console.log("OK: Austine authenticated routes, bounded JSON, POST-only side effects, connected networks and media reuse checks are present.");
+
+assert.ok(daily.includes("function formatFatigue(posts:any[],history:any)"), "Daily Brain fatigue function must remain syntactically complete");
+assert.equal((daily.match(/const performance:any=/g)||[]).length,1, "Daily Brain performance map must be declared once");
+assert.equal(daily.split("Bun.serve(").length-1,1, "Daily Brain must start exactly one HTTP server in HTTP mode");
+assert.ok(daily.includes("reuse.networks"), "Publication audit must expose all routed networks");
