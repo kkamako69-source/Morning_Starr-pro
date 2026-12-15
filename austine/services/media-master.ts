@@ -468,7 +468,7 @@ async function handler(req:Request){
   if(u.pathname.startsWith("/manifest/")&&u.pathname.endsWith(".json")){
     if(req.method!=="GET") return mediaMethodNotAllowed("GET");
     const manifestId=u.pathname.slice(10);
-    if(!/^[a-f0-9]{24}\\.json$/.test(manifestId)) return Response.json({ok:false,error:"Invalid manifest key"},{status:400});
+    if(!/^[a-f0-9]{24}\.json$/.test(manifestId)) return Response.json({ok:false,error:"Invalid manifest key"},{status:400});
     const file=s3.file("masters/"+manifestId);
     if(!(await file.exists())) return new Response("Not built",{status:404});
     return new Response(file,{headers:{"cache-control":"private,no-store","content-type":"application/json"}});
@@ -476,4 +476,4 @@ async function handler(req:Request){
 
   return Response.json({ok:false,error:"not_found"},{status:404});
 }
-Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
+Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
