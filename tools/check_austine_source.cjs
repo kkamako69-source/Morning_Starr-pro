@@ -110,3 +110,10 @@ assert.ok(daily.includes('split(/\\s+/)'), "Daily Brain must split keywords and 
 assert.ok(daily.includes('match(/\\b(the|and|you|'), "English language detection must use word boundaries");
 assert.ok(daily.includes('match(/\\b(le|la|les|'), "French language detection must use word boundaries");
 assert.ok(daily.includes('/https?:\\/\\/|www\\./i'), "Spam detection must recognize HTTP(S) and www URLs");
+
+assert.ok(daily.includes('for(const network of ["facebook","tiktok","instagram","youtube","bluesky"])'), "Daily Brain must calculate analytics for every connected network");
+assert.ok(daily.includes('const winnerRows=Object.values(performance).flat()'), "Winning posts must be compared across all networks");
+assert.ok(daily.includes('const networks=postNetworks(post).length?postNetworks(post):["unknown"]'), "Content fatigue must be tracked per destination network");
+assert.ok(daily.includes('const networks=postNetworks(post).length?postNetworks(post):["unknown"]'), "Content DNA must be tracked per destination network");
+assert.ok(daily.includes('captions:networks.map') || daily.includes('captions:networks'), "Creative variants must be generated per network");
+assert.ok(daily.includes('publicationAudit.flatMap((item:any)=>item.networks.map'), "Creative format memory must be tracked per destination network");
