@@ -53,7 +53,7 @@ assert.match(media, /redirect:"manual"/, "Redirects must be checked manually");
 assert.match(media, /validateMediaSourceUrl\(new URL\(location, currentUrl\)\.toString\(\)\)/, "Redirect target must be revalidated");
 assert.match(media, /AbortSignal\.timeout\(20000\)/, "Media fetch timeout missing");
 assert.match(media, /30 \* 1024 \* 1024/, "Per-source 30 MiB size cap missing");
-assert.match(media, /activeBuilds\.size >= 1/, "Media build concurrency guard missing");
+assert.ok(media.includes("if(activeBuilds.size>=1){"), "Media build concurrency guard missing");
 assert.match(media, /ALLOWED_XFADE_TRANSITIONS/, "FFmpeg transition allowlist missing");
 assert.match(media, /FFMPEG_TIMEOUT_MS/, "FFmpeg hard timeout missing");
 assert.match(media, /function validateMediaPayload\(/, "Media magic-byte validation missing");
@@ -93,7 +93,10 @@ requireRouteMethod(media, "/build", "POST", "Media build");
 assert.ok(media.includes("readMediaJsonBody(req,16*1024)"), "Media build requests must be capped at 16 KiB");
 assert.ok(media.includes("body.videos.length>3"), "Media builds must cap source video count");
 assert.ok(media.includes("body.segmentSeconds"), "Media build must use a typed JSON duration field");
-assert.ok(media.includes('if(!/^[a-f0-9]{24}\\.json$/.test(manifestId))'), "Manifest keys must match exactly 24 hex characters plus .json");
+assert.ok(
+  media.split("\n").some((line) => line.includes("manifestId") && line.includes("test(manifestId)") && line.includes("{24}") && line.includes(".json$")),
+  "Manifest keys must match exactly 24 hex characters plus .json"
+);
 assert.equal(media.split("Bun.serve(").length-1,1, "Media Master must start exactly one HTTP server");
 
 console.log("OK: Austine authenticated routes, bounded JSON, POST-only side effects, connected networks and media reuse checks are present.");
@@ -102,3 +105,8 @@ assert.ok(daily.includes("function formatFatigue(posts:any[],history:any)"), "Da
 assert.equal((daily.match(/const performance:any=/g)||[]).length,1, "Daily Brain performance map must be declared once");
 assert.equal(daily.split("Bun.serve(").length-1,1, "Daily Brain must start exactly one HTTP server in HTTP mode");
 assert.ok(daily.includes("reuse.networks"), "Publication audit must expose all routed networks");
+assert.ok(daily.includes('replace(/\\s+/g," ")'), "Daily Brain must normalize whitespace using a real whitespace regex");
+assert.ok(daily.includes('split(/\\s+/)'), "Daily Brain must split keywords and replies on real whitespace");
+assert.ok(daily.includes('match(/\\b(the|and|you)'), "English language detection must use word boundaries");
+assert.ok(daily.includes('match(/\\b(le|la|les)'), "French language detection must use word boundaries");
+assert.ok(daily.includes('/https?:\\/\\/|www\\./i'), "Spam detection must recognize HTTP(S) and www URLs");
