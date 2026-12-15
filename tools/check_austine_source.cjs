@@ -56,3 +56,24 @@ assert.match(radar, /response\.body\?\.getReader\(\)/, "Radar must stream and ca
 assert.ok(radar.includes('replace(/&(amp|quot|apos|lt|gt);/gi,'), "XML entities must be decoded in one non-recursive pass");
 
 console.log("OK: Austine source security contracts are present. Runtime and deployment tests are still required.");
+
+
+// Bounded, method-specific JSON mutation contracts.
+assert.match(daily, /async function readAustineJsonBody\(req:Request,maxBytes:number\)/, "Daily Brain must stream and cap JSON bodies");
+assert.match(daily, /if\(u\.pathname==="\\/run"\)\{[\\s\\S]*?req\.method!=="POST"/, "Daily Brain run must require POST");
+assert.match(daily, /if\(u\.pathname==="\\/evolve"\)\{[\\s\\S]*?req\.method!=="POST"/, "Daily Brain evolve must require POST");
+assert.match(daily, /if\(u\.pathname==="\\/community\\/reply"\)\{[\\s\\S]*?req\.method!=="POST"/, "Comment replies must use POST rather than query-string data");
+assert.match(daily, /readAustineJsonBody\(req,256\*1024\)/, "Community ingest must have a 256 KiB cap");
+assert.match(daily, /incoming\.length>100/, "Community ingest must cap batches at 100 comments");
+assert.match(daily, /readAustineJsonBody\(req,1024\*1024\)/, "Schedule/analytics ingest must have a 1 MiB cap");
+assert.match(daily, /body\.schedule\.posts\.length>300/, "Schedule ingest must cap posts at 300");
+assert.match(daily, /MEDIA_REUSED_WITHIN_14_DAYS/, "Repeated media must be flagged before publication");
+
+assert.match(media, /async function readMediaJsonBody\(req:Request,maxBytes:number\)/, "Media Master must stream and cap JSON bodies");
+assert.match(media, /if\(u\.pathname==="\\/build"\)\{[\\s\\S]*?req\.method!=="POST"/, "Media build must require POST");
+assert.match(media, /readMediaJsonBody\(req,16\*1024\)/, "Media build requests must be capped at 16 KiB");
+assert.match(media, /body\.videos\.length>3/, "Media builds must cap source video count");
+assert.match(media, /body\.segmentSeconds/, "Media build must use a typed JSON duration field");
+assert.match(media, /mediaMethodNotAllowed\("GET"\)/, "Read-only Media Master routes must explicitly reject other methods");
+
+console.log("OK: Austine authenticated routes, bounded JSON, POST-only side effects, media reuse audit and source network guards are present.");
