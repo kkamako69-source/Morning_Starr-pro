@@ -220,3 +220,26 @@ La branche de cette pull request contient maintenant des protections supplément
 Ces protections sont **dans le code de la branche de revue seulement**. Elles ne sont pas déployées sur Railway et n'ont pas encore une preuve de test d'intégration sur le runtime.
 
 Les verrous de production restent : filtrage réseau/egress contre les résolutions DNS vers des IP privées, inventaire et correction des anciens objets S3 éventuellement publics, migration de `GET /build` vers `POST` JSON avec schéma et taille bornés, autorisations par rôle, idempotence et file durable. Ne pas remettre les services en ligne avant les tests et une validation séparée.
+
+
+## État d'implémentation vérifié — 15 décembre 2026
+
+Le Control Tower reste une spécification opérationnelle et éditoriale ; ce dépôt ne contient pas encore un tableau de bord web Austine connecté aux réseaux ou à Railway.
+
+### État des capacités
+- Veille Radar : fonction source versionnée, non déployée.
+- Daily Brain : moteur de propositions et d'analyse versionné, non déployé.
+- Media Master : assemblage FFmpeg versionné et en cours de hardening, non déployé.
+- Calendrier Metricool : lisible par le connecteur ; les mises à jour de la file ne sont pas autorisées pendant la revue.
+- Statistiques : disponibles de façon partielle ; les champs absents restent inconnus.
+- Publication et réponses : validation humaine obligatoire. Aucun adaptateur de publication autonome n'est actif.
+
+### Conditions minimales du vrai Control Tower
+1. Santé de chaque connexion et date de dernière synchronisation.
+2. Calendrier avec les statuts distincts : idée, montage, à valider, programmé, publié, échec, annulé.
+3. Coffre média avec empreinte du fichier, droits, versions par réseau et historique.
+4. Contrôle avant programmation : format, lecture complète, audio, sous-titres, légende, droits et répétition.
+5. File de réponses communautaires avec décision, raison, risque et approbation humaine.
+6. Mesure par réseau avec source, période, fraîcheur, indicateurs indisponibles et provenance.
+7. Journal d'audit et retour arrière.
+8. Aucune action de publication automatique tant que l'autorisation et les tests d'intégration ne sont pas confirmés.
