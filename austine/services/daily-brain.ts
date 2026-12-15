@@ -291,31 +291,42 @@ function postTimestamp(post:any):number|null{
   return Number.isFinite(value)?value:null;
 }
 
+function postNetworks(post:any):string[]{
+  const providerNetworks=Array.isArray(post.providers)?post.providers.map((x:any)=>String(x?.network||"").toLowerCase()).filter(Boolean):[];
+  const declared=Array.isArray(post.networks)?post.networks.map((x:any)=>String(x).toLowerCase()).filter(Boolean):[];
+  const single=String(post.network||post.platform||"").toLowerCase();
+  return [...new Set([...providerNetworks,...declared,...(single?[single]:[])])];
+}
+
 function mediaReuseAudit(posts:any[]){
   const occurrences=new Map<string,any[]>();
   const normalized=(posts||[]).map((post:any,index:number)=>{
     const id=String(post.id||post.uuid||"post-"+index);
-    const network=String(post.network||post.platform||"unknown").toLowerCase();
+    const networks=postNetworks(post);
     const timestamp=postTimestamp(post);
     const identities=collectMediaIdentities(post);
-    for(const identity of identities){
-      const key=network+"|"+identity;
-      const rows=occurrences.get(key)||[];
-      rows.push({id,network,timestamp,identity,title:String(post.title||"")});
-      occurrences.set(key,rows);
+    for(const network of (networks.length?networks:["unknown"])){
+      for(const identity of identities){
+        const key=network+"|"+identity;
+        const rows=occurrences.get(key)||[];
+        rows.push({id,network,timestamp,identity,title:String(post.title||"")});
+        occurrences.set(key,rows);
+      }
     }
-    return {id,network,timestamp,identities};
+    return {id,networks:networks.length?networks:["unknown"],timestamp,identities};
   });
   const result=new Map<string,any>();
   for(const post of normalized){
     const hits:any[]=[];
-    for(const identity of post.identities){
-      const rows=occurrences.get(post.network+"|"+identity)||[];
-      const prior=rows.filter(row=>row.id!==post.id&&(
-        post.timestamp===null||row.timestamp===null||
-        Math.abs(post.timestamp-row.timestamp)<=14*24*60*60*1000
-      ));
-      if(prior.length) hits.push({identity,count:prior.length+1,prior:prior.map(x=>({id:x.id,title:x.title}))});
+    for(const network of post.networks){
+      for(const identity of post.identities){
+        const rows=occurrences.get(network+"|"+identity)||[];
+        const prior=rows.filter(row=>row.id!==post.id&&(
+          post.timestamp===null||row.timestamp===null||
+          Math.abs(post.timestamp-row.timestamp)<=14*24*60*60*1000
+        ));
+        if(prior.length) hits.push({network,identity,count:prior.length+1,prior:prior.map(x=>({id:x.id,title:x.title}))});
+      }
     }
     const crossNetwork=post.identities.flatMap(identity=>{
       const all=[...occurrences.entries()].filter(([key])=>key.endsWith("|"+identity));
@@ -323,6 +334,7 @@ function mediaReuseAudit(posts:any[]){
       return networks.length>1?[{identity,networks}]:[];
     });
     result.set(post.id,{
+      networks:post.networks,
       repeatedOnSameNetwork:hits.length>0,
       sameNetworkMatches:hits,
       crossNetworkVariantReview:crossNetwork.length>0,
@@ -332,7 +344,7 @@ function mediaReuseAudit(posts:any[]){
   return result;
 }
 
-function formatFatigue(posts:any[],history:any){
+posts:any[],history:any){
   const counts:any={};
   for(const p of posts||[]){
     const key=(p.network||"unknown")+"|"+topicOf(p)+"|"+styleFor(p,0);
@@ -387,6 +399,26 @@ function evolutionVerdict(council:any,lab:any[],fatigue:any){
 
 
 const ACCOUNT_PROFILES:any = {
+  facebook:{
+    handle:"Morning Starr Morgan",
+    identity:"Morning Starr Morgan — musique, culture, projets créatifs et conversations avec la communauté.",
+    voice:"accessible, humain, clair, chaleureux et ancré dans le contexte local",
+    language:"fr",
+    maxWords:40,
+    emojiMax:1,
+    traits:["communautaire","explicatif","respectueux","local"],
+    avoid:["spam","promesse non vérifiée","provocation gratuite"]
+  },
+  bluesky:{
+    handle:"morganmorgunshted.bsky.social",
+    identity:"Morning Starr Morgan — artiste indépendant, musique, idées, culture et innovation.",
+    voice:"éditorial, curieux, précis, conversationnel",
+    language:"fr/en",
+    maxWords:45,
+    emojiMax:1,
+    traits:["conversation","culture","musique","innovation"],
+    avoid:["copier-coller multi-réseaux","engagement artificiel","affirmation non sourcée"]
+  },
   instagram:{
     handle:"morganmorgunshted",
     identity:"Morning Starr Morgan — artiste rap et créateur congolais, créativité, culture, style et vision internationale.",
@@ -420,8 +452,9 @@ const ACCOUNT_PROFILES:any = {
 };
 
 const COMMUNITY_POLICY:any = {
-  mode:"personalized-community",
-  autoReplyReady:true,
+  mode:"suggestions-only-human-approval",
+  autoReplyReady:false,
+  executionPolicy:"Draft-only. No social write adapter is enabled; every reply requires explicit human approval.",
   requireHumanReviewFor:["threat","self_harm","legal","payment","private_data","high_conflict","unverified_claim"],
   ignore:["bot","spam","mass_promo","obvious_link_drop"],
   goals:["remercier","répondre","relancer la conversation","transformer une idée en futur contenu","protéger l'image"],
@@ -565,7 +598,8 @@ function postPotential(post:any){
   if((post.durationSeconds||0)>=30&&(post.durationSeconds||0)<=60) score+=8;
   if(post.hasMusic) score+=6;
   if(post.hasCTA) score+=5;
-  if(post.isOriginal!==false) score+=5;
+  if(post.isOriginal===true) score+=5;
+  if(post.isOriginal===false) score-=15;
   return clamp(score);
 }
 function breakthroughFromPerformance(row:any,network:string){
@@ -639,8 +673,9 @@ async function dailyRun(){
     const decision=reuse.repeatedOnSameNetwork?"REWORK":potential>=85?"GO":potential>=70?"TEST":"REWORK";
     return {
       id,
-      network:p.network||"unknown",
-      date:p.date||p.publicationDate||null,
+      network:reuse.networks.length===1?reuse.networks[0]:reuse.networks.length>1?"multi-network":"unknown",
+      networks:reuse.networks,
+      date:p.date||p.publicationDate?.dateTime||p.dateTime||p.publicationDate||null,
       title:p.title||"",
       potential:Number(potential.toFixed(1)),
       decision,
