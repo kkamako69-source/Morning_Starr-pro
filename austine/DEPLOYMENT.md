@@ -32,3 +32,20 @@ The shared `AUSTINE_ADMIN_API_TOKEN` value was generated privately and stored on
 - Tests for oversized bodies, chunked oversized media, timeout, malformed video/audio, FFmpeg failure, duplicate job keys and concurrency.
 - End-to-end test: POST/build, job status, private S3 manifest, authenticated file retrieval and checksum.
 - Inspect the staged Railway diff; deploy only after the user explicitly approves.
+
+
+## API contract changes prepared on 15 December 2026
+
+- Daily Brain POST /run and POST /evolve trigger computations. The old GET invocation is rejected.
+- Daily Brain POST /community/reply accepts JSON instead of placing comment text in a URL.
+- Daily Brain JSON ingestion is streamed and capped: 256 KiB for community comments and 1 MiB for schedule/analytics.
+- Media Master POST /build accepts at most 16 KiB JSON with 1–3 video URLs, an approved audio source, a segment length from 8–30 seconds, an allowlisted transition and an optional 24-hex job key. GET build requests are rejected.
+- Read-only endpoints explicitly accept GET; unsupported methods receive 405.
+
+These are source changes in the review branch only. They do not change Railway's live inline functions. A separate adapter update is required before deployment.
+
+## Remaining production blockers
+- Exact hostname allowlisting and redirect validation do not fully eliminate DNS rebinding. A connection-time DNS pinning or enforced outbound egress policy must be tested before enabling arbitrary media retrieval.
+- The current bearer token is shared service authentication, not user-specific roles. Keep the services private and single-operator until a proper role and durable job system exists.
+- The process-local build lock is not a distributed lock. Do not scale Media Master beyond one replica until the lock is moved to durable shared storage.
+- Test missing / invalid / valid bearer tokens, bad methods, oversized chunked bodies, malformed JSON, invalid networks, DNS/private-IP redirects, media signatures, FFmpeg timeouts, job collision, private storage and authenticated retrieval end to end.
