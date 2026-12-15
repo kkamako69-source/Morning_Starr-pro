@@ -107,9 +107,12 @@ assert.equal(daily.split("Bun.serve(").length-1,1, "Daily Brain must start exact
 assert.ok(daily.includes("reuse.networks"), "Publication audit must expose all routed networks");
 assert.ok(daily.includes('replace(/\\s+/g," ")'), "Daily Brain must normalize whitespace using a real whitespace regex");
 assert.ok(daily.includes('split(/\\s+/)'), "Daily Brain must split keywords and replies on real whitespace");
-assert.ok(daily.includes('match(/\\b(the|and|you|'), "English language detection must use word boundaries");
-assert.ok(daily.includes('match(/\\b(le|la|les|'), "French language detection must use word boundaries");
-assert.ok(daily.includes('/https?:\\/\\/|www\\./i'), "Spam detection must recognize HTTP(S) and www URLs");
+const englishDetection = daily.split("\n").find((line) => line.includes("const englishWords="));
+assert.ok(englishDetection && englishDetection.includes("\\b") && englishDetection.includes("the|and|you"), "English language detection must use word boundaries");
+const frenchDetection = daily.split("\n").find((line) => line.includes("const frenchWords="));
+assert.ok(frenchDetection && frenchDetection.includes("\\b") && frenchDetection.includes("le|la|les"), "French language detection must use word boundaries");
+const spamDetection = daily.split("\n").find((line) => line.includes("buy now"));
+assert.ok(spamDetection && spamDetection.includes("https?") && spamDetection.includes("www") && spamDetection.includes(".test(t)"), "Spam detection must recognize HTTP(S) and www URLs");
 
 assert.ok(daily.includes('for(const network of ["facebook","tiktok","instagram","youtube","bluesky"])'), "Daily Brain must calculate analytics for every connected network");
 assert.ok(daily.includes('const winnerRows=Object.values(performance).flat()'), "Winning posts must be compared across all networks");
