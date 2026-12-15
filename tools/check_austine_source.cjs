@@ -107,6 +107,6 @@ assert.equal(daily.split("Bun.serve(").length-1,1, "Daily Brain must start exact
 assert.ok(daily.includes("reuse.networks"), "Publication audit must expose all routed networks");
 assert.ok(daily.includes('replace(/\\s+/g," ")'), "Daily Brain must normalize whitespace using a real whitespace regex");
 assert.ok(daily.includes('split(/\\s+/)'), "Daily Brain must split keywords and replies on real whitespace");
-assert.ok(daily.includes('match(/\\b(the|and|you)'), "English language detection must use word boundaries");
-assert.ok(daily.includes('match(/\\b(le|la|les)'), "French language detection must use word boundaries");
+assert.ok(daily.includes('match(/\\b(the|and|you|'), "English language detection must use word boundaries");
+assert.ok(daily.includes('match(/\\b(le|la|les|'), "French language detection must use word boundaries");
 assert.ok(daily.includes('/https?:\\/\\/|www\\./i'), "Spam detection must recognize HTTP(S) and www URLs");
