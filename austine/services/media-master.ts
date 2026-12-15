@@ -19,6 +19,60 @@ const ALLOWED_XFADE_TRANSITIONS = new Set([
 ]);
 const FFMPEG_TIMEOUT_MS = 180000;
 
+class MediaRequestBodyError extends Error {
+  status:number;
+  constructor(message:string,status=400){super(message);this.status=status;}
+}
+
+async function readMediaJsonBody(req:Request,maxBytes:number):Promise<any>{
+  if(!(req.headers.get("content-type")||"").toLowerCase().includes("application/json")){
+    throw new MediaRequestBodyError("Content-Type application/json is required",415);
+  }
+  const declared=Number(req.headers.get("content-length")||0);
+  if(Number.isFinite(declared)&&declared>maxBytes){
+    throw new MediaRequestBodyError("Request body exceeds the size limit",413);
+  }
+  const reader=req.body?.getReader();
+  if(!reader) throw new MediaRequestBodyError("A JSON request body is required",400);
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  while(true){
+    const part=await reader.read();
+    if(part.done) break;
+    total+=part.value.byteLength;
+    if(total>maxBytes){
+      await reader.cancel();
+      throw new MediaRequestBodyError("Request body exceeds the size limit",413);
+    }
+    chunks.push(part.value);
+  }
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  let parsed:any;
+  try{parsed=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}
+  catch{throw new MediaRequestBodyError("Request body must be valid UTF-8 JSON",400);}
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
+    throw new MediaRequestBodyError("The JSON body must be an object",400);
+  }
+  return parsed;
+}
+
+function mediaMethodNotAllowed(allow:string):Response{
+  return Response.json({ok:false,error:"method_not_allowed",allow},{
+    status:405,
+    headers:{"allow":allow,"cache-control":"no-store"}
+  });
+}
+
+function mediaBodyError(error:any):Response{
+  const status=Number(error?.status)||400;
+  return Response.json({ok:false,error:status===413?"payload_too_large":String(error?.message||"invalid_request")},{
+    status,
+    headers:{"cache-control":"no-store"}
+  });
+}
+
 function austineTokenMatches(expected:string, supplied:string):boolean {
   const encoder = new TextEncoder();
   const left = encoder.encode(expected);
@@ -325,57 +379,74 @@ async function build(key:string,vids:string[],music:string,segmentSeconds:number
 
 async function handler(req:Request){
   const u=new URL(req.url);
-  if (u.pathname !== "/health") {
-    const denied = authorizeAustineAdmin(req);
-    if (denied) return denied;
+  if(u.pathname!=="/health"){
+    const denied=authorizeAustineAdmin(req);
+    if(denied) return denied;
   }
-  if(u.pathname==="/health") return Response.json({ok:true,agent:"Austine Media Master",version:VERSION});
+
+  if(u.pathname==="/health"){
+    if(req.method!=="GET") return mediaMethodNotAllowed("GET");
+    return Response.json({ok:true,agent:"Austine Media Master",version:VERSION});
+  }
+
   if(u.pathname==="/build"){
-    const vids=[u.searchParams.get("v1"),u.searchParams.get("v2"),u.searchParams.get("v3")].filter(Boolean) as string[];
-    const music=u.searchParams.get("music");
-    const segment=Number(u.searchParams.get("segment")||15);
-    const transition=(u.searchParams.get("transition")||"fade").toLowerCase();
-    if(!ALLOWED_XFADE_TRANSITIONS.has(transition)) {
-      return Response.json({ok:false,error:"Unsupported transition"},{status:400});
-    }
-    if(vids.length<1||vids.length>3||!music) return Response.json({ok:false,error:"Need 1 to 3 source URLs and a music URL"},{status:400});
-    if(!Number.isInteger(segment)||segment<8||segment>30) return Response.json({ok:false,error:"segment must be an integer between 8 and 30 seconds"},{status:400});
-    const requestedKey=u.searchParams.get("key");
-    if(requestedKey && !/^[a-f0-9]{24}$/.test(requestedKey)) {
-      return Response.json({ok:false,error:"Invalid job key"},{status:400});
-    }
-    const key=requestedKey||createHash("sha256").update(JSON.stringify({vids,music,segment,transition})).digest("hex").slice(0,24);
-    const stablePath="/file/"+key+".mp4";
-    const manifestPath="/manifest/"+key+".json";
-    const statusPath="/status/"+key;
+    if(req.method!=="POST") return mediaMethodNotAllowed("POST");
     try{
+      const body=await readMediaJsonBody(req,16*1024);
+      if(!Array.isArray(body.videos)||body.videos.length<1||body.videos.length>3||
+         body.videos.some((value:any)=>typeof value!=="string"||value.length>2048)){
+        throw new MediaRequestBodyError("videos must contain between 1 and 3 HTTPS source URLs");
+      }
+      if(typeof body.music!=="string"||body.music.length>2048||!body.music.trim()){
+        throw new MediaRequestBodyError("music must be 'original' or an approved HTTPS source URL");
+      }
+      const vids=body.videos.map((value:string)=>validateMediaSourceUrl(value));
+      const music=body.music==="original"?body.music:validateMediaSourceUrl(body.music);
+      const segment=Number(body.segmentSeconds??15);
+      if(!Number.isInteger(segment)||segment<8||segment>30){
+        throw new MediaRequestBodyError("segmentSeconds must be an integer between 8 and 30");
+      }
+      const transition=String(body.transition||"fade").toLowerCase();
+      if(!ALLOWED_XFADE_TRANSITIONS.has(transition)){
+        throw new MediaRequestBodyError("Unsupported transition");
+      }
+      const requestedKey=body.key==null?null:String(body.key);
+      if(requestedKey&&!/^[a-f0-9]{24}$/.test(requestedKey)){
+        throw new MediaRequestBodyError("Invalid job key");
+      }
+      const key=requestedKey||createHash("sha256").update(JSON.stringify({vids,music,segment,transition})).digest("hex").slice(0,24);
+      const stablePath="/file/"+key+".mp4";
+      const manifestPath="/manifest/"+key+".json";
+      const statusPath="/status/"+key;
       if(await s3.file("masters/"+key+".mp4").exists()){
-        return Response.json({ok:true,status:"completed",key,stablePath,manifestPath,statusPath});
+        return Response.json({ok:true,status:"completed",key,stablePath,manifestPath,statusPath},{headers:{"cache-control":"no-store"}});
       }
       if(activeBuilds.has(key)){
-        return Response.json({ok:true,status:"building",key,stablePath,manifestPath,statusPath},{status:202});
+        return Response.json({ok:true,status:"building",key,stablePath,manifestPath,statusPath},{status:202,headers:{"cache-control":"no-store"}});
       }
-      if(activeBuilds.size >= 1){
-        return Response.json({ok:false,status:"busy",error:"A media build is already running. Retry shortly."},{status:429,headers:{"retry-after":"30"}});
+      if(activeBuilds.size>=1){
+        return Response.json({ok:false,status:"busy",error:"A media build is already running. Retry shortly."},{status:429,headers:{"retry-after":"30","cache-control":"no-store"}});
       }
       activeBuilds.add(key);
-      await s3.write("jobs/"+key+".json",JSON.stringify({ok:true,status:"building",key,startedAt:new Date().toISOString(),sourceCount:vids.length,segmentSeconds:segment,stablePath,manifestPath},{},2),{type:"application/json",cacheControl:"no-store"});
+      await s3.write("jobs/"+key+".json",JSON.stringify({
+        ok:true,status:"building",key,startedAt:new Date().toISOString(),sourceCount:vids.length,
+        segmentSeconds:segment,stablePath,manifestPath
+      },null,2),{type:"application/json",cacheControl:"no-store"});
       void build(key,vids,music,segment,transition).then(async result=>{
         const done={ok:true,status:"completed",key,...result,stablePath,manifestPath,completedAt:new Date().toISOString()};
         await s3.write("jobs/"+key+".json",JSON.stringify(done,null,2),{type:"application/json",cacheControl:"no-store"});
         console.log(JSON.stringify({event:"BUILD_COMPLETED",key,durationSeconds:result.finalDuration,sourceCount:vids.length}));
-      }).catch(async e=>{
-        const failed={ok:false,status:"failed",key,error:String(e),failedAt:new Date().toISOString()};
+      }).catch(async error=>{
+        const failed={ok:false,status:"failed",key,error:String(error),failedAt:new Date().toISOString()};
         try{await s3.write("jobs/"+key+".json",JSON.stringify(failed,null,2),{type:"application/json",cacheControl:"no-store"});}catch{}
-        console.error(JSON.stringify({event:"BUILD_FAILED",key,error:String(e)}));
+        console.error(JSON.stringify({event:"BUILD_FAILED",key,error:String(error)}));
       }).finally(()=>{activeBuilds.delete(key);});
-      return Response.json({ok:true,status:"building",key,stablePath,manifestPath,statusPath},{status:202});
-    }catch(e){
-      activeBuilds.delete(key);
-      return Response.json({ok:false,status:"failed",error:String(e),key},{status:500});
-    }
+      return Response.json({ok:true,status:"building",key,stablePath,manifestPath,statusPath},{status:202,headers:{"cache-control":"no-store"}});
+    }catch(error){return mediaBodyError(error);}
   }
+
   if(u.pathname.startsWith("/status/")){
+    if(req.method!=="GET") return mediaMethodNotAllowed("GET");
     const key=u.pathname.slice("/status/".length);
     if(!/^[a-f0-9]{24}$/.test(key)) return Response.json({ok:false,error:"Invalid job key"},{status:400});
     const job=s3.file("jobs/"+key+".json");
@@ -384,22 +455,25 @@ async function handler(req:Request){
     const responseCode=payload.status==="building"?202:payload.status==="failed"?500:200;
     return Response.json(payload,{status:responseCode,headers:{"cache-control":"no-store"}});
   }
+
   if(u.pathname.startsWith("/file/")&&u.pathname.endsWith(".mp4")){
+    if(req.method!=="GET") return mediaMethodNotAllowed("GET");
     const fileId=u.pathname.slice(6,-4);
     if(!/^[a-f0-9]{24}$/.test(fileId)) return Response.json({ok:false,error:"Invalid file key"},{status:400});
-    const key="masters/"+fileId;
-    const file=s3.file(key+".mp4");
+    const file=s3.file("masters/"+fileId+".mp4");
     if(!(await file.exists())) return new Response("Not built",{status:404});
-    return new Response(file);
+    return new Response(file,{headers:{"cache-control":"private,no-store","content-type":"video/mp4"}});
   }
+
   if(u.pathname.startsWith("/manifest/")&&u.pathname.endsWith(".json")){
+    if(req.method!=="GET") return mediaMethodNotAllowed("GET");
     const manifestId=u.pathname.slice(10);
-    if(!/^[a-f0-9]{24}\.json$/.test(manifestId)) return Response.json({ok:false,error:"Invalid manifest key"},{status:400});
-    const key="masters/"+manifestId;
-    const file=s3.file(key);
+    if(!/^[a-f0-9]{24}\\.json$/.test(manifestId)) return Response.json({ok:false,error:"Invalid manifest key"},{status:400});
+    const file=s3.file("masters/"+manifestId);
     if(!(await file.exists())) return new Response("Not built",{status:404});
-    return new Response(file,{headers:{"content-type":"application/json"}});
+    return new Response(file,{headers:{"cache-control":"private,no-store","content-type":"application/json"}});
   }
-  return Response.json({agent:"Austine Media Master",version:VERSION,features:["3-shot masters","cinematic xfade","licensed soundtrack embedding","provenance manifest"]});
+
+  return Response.json({ok:false,error:"not_found"},{status:404});
 }
-Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
+Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
