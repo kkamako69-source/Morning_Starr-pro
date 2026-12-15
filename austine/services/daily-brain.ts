@@ -659,10 +659,12 @@ async function dailyRun(){
   const mediaReuse=mediaReuseAudit(schedule.posts||[]);
   const publicationAudit=(schedule.posts||[]).map((p:any,i:number)=>{
     const _evolution=innovationPlan[i%Math.max(innovationPlan.length,1)];
-    const id=p.id||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10);
+    const id=String(p.id||p.uuid||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10));
     const potential=postPotential(p);
     const networks=postNetworks(p);
-    const reuse=mediaReuse.get(String(id))||{networks,repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
+    const reuse=mediaReuse.get(id)||{networks,repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
+    const captionNetworks=networks.length?networks:["facebook"];
+    const creativeCaptions=captionNetworks.map(network=>({network,text:makeCaption({...p,_evolution},network,i)}));
     const warnings=[
       !p.hasMusic?"MUSIC_MISSING":null,
       !p.hasCTA?"CTA_WEAK":null,
@@ -682,7 +684,8 @@ async function dailyRun(){
       decision,
       mediaReuse:reuse,
       council:councilReview({...p,_evolution},_evolution,history),
-      creativeCaption:makeCaption({...p,_evolution},p.network||"instagram",i),
+      creativeCaption:creativeCaptions[0]?.text||"",
+      creativeCaptions,
       warnings
     };
   });
@@ -750,6 +753,8 @@ async function dailyRun(){
       createVariations:winnerRows.length,
       rework:publicationAudit.filter((x:any)=>x.decision==="REWORK").length,
       blocked:publicationAudit.filter((x:any)=>x.warnings.includes("MEDIA_INVALID")).length,
+      repeatedMedia:publicationAudit.filter((x:any)=>x.warnings.includes("MEDIA_REUSED_WITHIN_14_DAYS")).length,
+      platformVariantReviews:publicationAudit.filter((x:any)=>x.warnings.includes("CROSS_NETWORK_VARIANT_REVIEW")).length,
       trendSlotsReserved:true
     }
   };
