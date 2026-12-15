@@ -252,6 +252,86 @@ function extractCommentSignals(analytics:any){
   return signals.slice(0,40);
 }
 
+function mediaIdentity(raw:any):string{
+  if(typeof raw!=="string") return "";
+  const value=raw.trim();
+  if(!value) return "";
+  try{
+    const url=new URL(value);
+    return (url.protocol+"//"+url.host+url.pathname).toLowerCase();
+  }catch{
+    return value.toLowerCase().replace(/\\s+/g," ");
+  }
+}
+
+function collectMediaIdentities(post:any):string[]{
+  const found=new Set<string>();
+  const candidates=[post.media,post.mediaUrl,post.mediaUrls,post.assets,post.sourceMedia,post.mediaFiles];
+  const visit=(value:any,depth=0)=>{
+    if(depth>3||value==null) return;
+    if(typeof value==="string"){
+      const identity=mediaIdentity(value);
+      if(identity) found.add(identity);
+      return;
+    }
+    if(Array.isArray(value)){for(const item of value.slice(0,20)) visit(item,depth+1);return;}
+    if(isRecord(value)){
+      for(const key of ["url","href","src","mediaUrl","assetUrl","mediaId","assetId","checksum","hash"]){
+        if(value[key]!=null) visit(value[key],depth+1);
+      }
+    }
+  };
+  for(const value of candidates) visit(value);
+  return [...found].sort();
+}
+
+function postTimestamp(post:any):number|null{
+  const raw=post.publicationDate?.dateTime||post.dateTime||post.scheduledAt||post.date||post.publicationDate;
+  const value=Date.parse(String(raw||""));
+  return Number.isFinite(value)?value:null;
+}
+
+function mediaReuseAudit(posts:any[]){
+  const occurrences=new Map<string,any[]>();
+  const normalized=(posts||[]).map((post:any,index:number)=>{
+    const id=String(post.id||post.uuid||"post-"+index);
+    const network=String(post.network||post.platform||"unknown").toLowerCase();
+    const timestamp=postTimestamp(post);
+    const identities=collectMediaIdentities(post);
+    for(const identity of identities){
+      const key=network+"|"+identity;
+      const rows=occurrences.get(key)||[];
+      rows.push({id,network,timestamp,identity,title:String(post.title||"")});
+      occurrences.set(key,rows);
+    }
+    return {id,network,timestamp,identities};
+  });
+  const result=new Map<string,any>();
+  for(const post of normalized){
+    const hits:any[]=[];
+    for(const identity of post.identities){
+      const rows=occurrences.get(post.network+"|"+identity)||[];
+      const prior=rows.filter(row=>row.id!==post.id&&(
+        post.timestamp===null||row.timestamp===null||
+        Math.abs(post.timestamp-row.timestamp)<=14*24*60*60*1000
+      ));
+      if(prior.length) hits.push({identity,count:prior.length+1,prior:prior.map(x=>({id:x.id,title:x.title}))});
+    }
+    const crossNetwork=post.identities.flatMap(identity=>{
+      const all=[...occurrences.entries()].filter(([key])=>key.endsWith("|"+identity));
+      const networks=[...new Set(all.flatMap(([,rows])=>rows.map(row=>row.network)))];
+      return networks.length>1?[{identity,networks}]:[];
+    });
+    result.set(post.id,{
+      repeatedOnSameNetwork:hits.length>0,
+      sameNetworkMatches:hits,
+      crossNetworkVariantReview:crossNetwork.length>0,
+      crossNetworkMatches:crossNetwork
+    });
+  }
+  return result;
+}
+
 function formatFatigue(posts:any[],history:any){
   const counts:any={};
   for(const p of posts||[]){
@@ -542,28 +622,36 @@ async function dailyRun(){
   const pendingComments=buildCommunityBatch((analytics.comments||analytics.communityComments||[]),history);
   const fatigue=formatFatigue(schedule.posts||[],history);
 
+  const mediaReuse=mediaReuseAudit(schedule.posts||[]);
   const publicationAudit=(schedule.posts||[]).map((p:any,i:number)=>{
     const _evolution=innovationPlan[i%Math.max(innovationPlan.length,1)];
+    const id=p.id||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10);
     const potential=postPotential(p);
+    const reuse=mediaReuse.get(String(id))||{repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
+    const warnings=[
+      !p.hasMusic?"MUSIC_MISSING":null,
+      !p.hasCTA?"CTA_WEAK":null,
+      p.mediaValid===false?"MEDIA_INVALID":null,
+      p.duplicateRisk===true?"DUPLICATE_RISK":null,
+      reuse.repeatedOnSameNetwork?"MEDIA_REUSED_WITHIN_14_DAYS":null,
+      reuse.crossNetworkVariantReview?"CROSS_NETWORK_VARIANT_REVIEW":null
+    ].filter(Boolean);
+    const decision=reuse.repeatedOnSameNetwork?"REWORK":potential>=85?"GO":potential>=70?"TEST":"REWORK";
     return {
-      id:p.id||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10),
+      id,
       network:p.network||"unknown",
-      date:p.date||null,
+      date:p.date||p.publicationDate||null,
       title:p.title||"",
       potential:Number(potential.toFixed(1)),
-      decision:potential>=85?"GO":potential>=70?"TEST":"REWORK",
+      decision,
+      mediaReuse:reuse,
       council:councilReview({...p,_evolution},_evolution,history),
       creativeCaption:makeCaption({...p,_evolution},p.network||"instagram",i),
-      warnings:[
-        !p.hasMusic?"MUSIC_MISSING":null,
-        !p.hasCTA?"CTA_WEAK":null,
-        p.mediaValid===false?"MEDIA_INVALID":null,
-        p.duplicateRisk===true?"DUPLICATE_RISK":null
-      ].filter(Boolean)
+      warnings
     };
   });
 
-  const performance:any={};
+    const performance:any={};  const performance:any={};
   for(const network of ["tiktok","instagram","youtube"]){
     performance[network]=(analytics[network]||[]).map((row:any)=>{
       const idx=breakthroughFromPerformance(row,network);
@@ -642,6 +730,65 @@ async function dailyRun(){
   await writeJson("memory/creative-index.json",history);
   return report;
 }
+class AustineRequestBodyError extends Error {
+  status:number;
+  constructor(message:string,status=400){super(message);this.status=status;}
+}
+
+async function readAustineJsonBody(req:Request,maxBytes:number):Promise<any>{
+  const contentType=(req.headers.get("content-type")||"").toLowerCase();
+  if(!contentType.includes("application/json")){
+    throw new AustineRequestBodyError("Content-Type application/json is required",415);
+  }
+  const declared=Number(req.headers.get("content-length")||0);
+  if(Number.isFinite(declared)&&declared>maxBytes){
+    throw new AustineRequestBodyError("Request body exceeds the size limit",413);
+  }
+  const reader=req.body?.getReader();
+  if(!reader) throw new AustineRequestBodyError("A JSON request body is required",400);
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  while(true){
+    const part=await reader.read();
+    if(part.done) break;
+    total+=part.value.byteLength;
+    if(total>maxBytes){
+      await reader.cancel();
+      throw new AustineRequestBodyError("Request body exceeds the size limit",413);
+    }
+    chunks.push(part.value);
+  }
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  let parsed:any;
+  try{parsed=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}
+  catch{throw new AustineRequestBodyError("Request body must be valid UTF-8 JSON",400);}
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
+    throw new AustineRequestBodyError("The JSON body must be an object",400);
+  }
+  return parsed;
+}
+
+function requestBodyError(error:any):Response{
+  const status=Number(error?.status)||400;
+  return Response.json({ok:false,error:status===413?"payload_too_large":String(error?.message||"invalid_request")},{
+    status,
+    headers:{"cache-control":"no-store"}
+  });
+}
+
+function methodNotAllowed(allow:string):Response{
+  return Response.json({ok:false,error:"method_not_allowed",allow},{
+    status:405,
+    headers:{"allow":allow,"cache-control":"no-store"}
+  });
+}
+
+function isRecord(value:any):boolean{
+  return Boolean(value)&&typeof value==="object"&&!Array.isArray(value);
+}
+
 function austineTokenMatches(expected:string, supplied:string):boolean {
   const encoder = new TextEncoder();
   const left = encoder.encode(expected);
@@ -676,62 +823,140 @@ function authorizeAustineAdmin(req:Request):Response|null {
 async function handler(req:Request){
   const u=new URL(req.url);
   if (u.pathname !== "/health") {
-    const denied = authorizeAustineAdmin(req);
-    if (denied) return denied;
+    const denied=authorizeAustineAdmin(req);
+    if(denied) return denied;
   }
-  if(u.pathname==="/health") return Response.json({ok:true,agent:"Austine Daily Brain",version:VERSION});
-  if(u.pathname==="/run") return Response.json({ok:true,report:await dailyRun()});
+
+  if(u.pathname==="/health"){
+    if(req.method!=="GET") return methodNotAllowed("GET");
+    return Response.json({ok:true,agent:"Austine Daily Brain",version:VERSION,mode:"health-only"});
+  }
+
+  if(u.pathname==="/run"){
+    if(req.method!=="POST") return methodNotAllowed("POST");
+    return Response.json({ok:true,report:await dailyRun()},{headers:{"cache-control":"no-store"}});
+  }
+
+  if(u.pathname==="/evolve"){
+    if(req.method!=="POST") return methodNotAllowed("POST");
+    const report=await dailyRun();
+    return Response.json({
+      ok:true,agent:"Austine",version:VERSION,mode:"perpetual-evolution",
+      evolutionVerdict:report.evolutionVerdict,
+      topExperiments:report.experiments.slice(0,10),
+      fatigue:report.fatigue.slice(0,10),
+      audienceSignals:report.audienceSignals.slice(0,10)
+    },{headers:{"cache-control":"no-store"}});
+  }
+
   if(u.pathname==="/community/profile"){
+    if(req.method!=="GET") return methodNotAllowed("GET");
     const network=(u.searchParams.get("network")||"instagram").toLowerCase();
-    return Response.json({ok:true,profile:ACCOUNT_PROFILES[network]||ACCOUNT_PROFILES.instagram,policy:COMMUNITY_POLICY});
+    if(!Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES,network)){
+      return Response.json({ok:false,error:"unsupported_network"},{status:400});
+    }
+    return Response.json({ok:true,profile:ACCOUNT_PROFILES[network],policy:COMMUNITY_POLICY},{headers:{"cache-control":"no-store"}});
   }
+
   if(u.pathname==="/community/reply"){
-    const network=(u.searchParams.get("network")||"instagram").toLowerCase();
-    const comment=JSON.parse(u.searchParams.get("comment")||"{}");
-    const history=await readJson("memory/creative-index.json",{innovationCycles:[]});
-    const decision=buildReplyDecision({...comment,network},history);
-    return Response.json({ok:true,decision});
-  }
-  if(u.pathname==="/community/ingest"&&req.method==="POST"){
+    if(req.method!=="POST") return methodNotAllowed("POST");
     try{
-      const body=await req.json();
-      const history=await readJson("memory/creative-index.json",{innovationCycles:[],communityInbox:[],communityReplies:[],communityLearning:[]});
+      const body=await readAustineJsonBody(req,32*1024);
+      if(!isRecord(body.comment)||typeof body.comment.text!=="string"||body.comment.text.length>1000){
+        throw new AustineRequestBodyError("comment.text is required and must be at most 1000 characters");
+      }
+      const network=String(body.network||body.comment.network||"").toLowerCase();
+      if(!Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES,network)){
+        throw new AustineRequestBodyError("unsupported_network");
+      }
+      const history=await readJson("memory/creative-index.json",{innovationCycles:[]});
+      const decision=buildReplyDecision({...body.comment,network},history);
+      return Response.json({ok:true,decision},{headers:{"cache-control":"no-store"}});
+    }catch(error){return requestBodyError(error);}
+  }
+
+  if(u.pathname==="/community/ingest"){
+    if(req.method!=="POST") return methodNotAllowed("POST");
+    try{
+      const body=await readAustineJsonBody(req,256*1024);
       const incoming=Array.isArray(body.comments)?body.comments:(body.comment?[body.comment]:[]);
+      if(incoming.length<1||incoming.length>100){
+        throw new AustineRequestBodyError("comments must contain between 1 and 100 items");
+      }
+      for(const comment of incoming){
+        if(!isRecord(comment)||typeof (comment.text||comment.message)!=="string"||String(comment.text||comment.message).length>1000){
+          throw new AustineRequestBodyError("each comment must contain text of at most 1000 characters");
+        }
+        const network=String(comment.network||comment.platform||"instagram").toLowerCase();
+        if(!Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES,network)){
+          throw new AustineRequestBodyError("unsupported_network");
+        }
+      }
+      const history=await readJson("memory/creative-index.json",{innovationCycles:[],communityInbox:[],communityReplies:[],communityLearning:[]});
       const decisions=buildCommunityBatch(incoming,history);
       history.communityInbox=[...decisions,...(history.communityInbox||[])].slice(0,300);
-      history.communityReplies=[...decisions.filter((x:any)=>x.action==="REPLY").map((x:any)=>({id:x.id,network:x.network,text:x.text,reply:x.reply,createdAt:new Date().toISOString()})),...(history.communityReplies||[])].slice(0,300);
-      history.communityLearning=[...decisions.map((x:any)=>({id:x.id,signal:x.learningSignal,intent:x.classification.intent,network:x.network})),...(history.communityLearning||[])].slice(0,300);
+      history.communityReplies=[
+        ...decisions.filter((x:any)=>x.action==="REPLY").map((x:any)=>({id:x.id,network:x.network,text:x.text,reply:x.reply,createdAt:new Date().toISOString()})),
+        ...(history.communityReplies||[])
+      ].slice(0,300);
+      history.communityLearning=[
+        ...decisions.map((x:any)=>({id:x.id,signal:x.learningSignal,intent:x.classification.intent,network:x.network})),
+        ...(history.communityLearning||[])
+      ].slice(0,300);
       await writeJson("memory/creative-index.json",history);
-      return Response.json({ok:true,mode:"reply-ready",decisions,stats:communityStats(decisions),nextAction:"Connect a supported social write adapter to execute REPLY decisions."});
-    }catch(e){return Response.json({ok:false,error:String(e)},{status:400});}
+      return Response.json({ok:true,mode:"reply-ready",decisions,stats:communityStats(decisions),nextAction:"Connect a supported social write adapter to execute REPLY decisions."},{headers:{"cache-control":"no-store"}});
+    }catch(error){return requestBodyError(error);}
   }
+
   if(u.pathname==="/community/queue"){
+    if(req.method!=="GET") return methodNotAllowed("GET");
     const history=await readJson("memory/creative-index.json",{communityInbox:[]});
-    return Response.json({ok:true,profileMap:ACCOUNT_PROFILES,policy:COMMUNITY_POLICY,queue:(history.communityInbox||[]).slice(0,100)});
+    return Response.json({ok:true,profileMap:ACCOUNT_PROFILES,policy:COMMUNITY_POLICY,queue:(history.communityInbox||[]).slice(0,100)},{headers:{"cache-control":"no-store"}});
   }
-  if(u.pathname==="/ingest"&&req.method==="POST"){
+
+  if(u.pathname==="/ingest"){
+    if(req.method!=="POST") return methodNotAllowed("POST");
     try{
-      const body=await req.json();
+      const body=await readAustineJsonBody(req,1024*1024);
+      if(!body.schedule&&!body.analytics) throw new AustineRequestBodyError("schedule or analytics is required");
+      if(body.schedule){
+        if(!isRecord(body.schedule)||!Array.isArray(body.schedule.posts)||body.schedule.posts.length>300){
+          throw new AustineRequestBodyError("schedule.posts must be an array containing at most 300 posts");
+        }
+      }
+      if(body.analytics){
+        if(!isRecord(body.analytics)) throw new AustineRequestBodyError("analytics must be an object");
+        for(const [network,rows] of Object.entries(body.analytics)){
+          if(!Array.isArray(rows)||rows.length>5000){
+            throw new AustineRequestBodyError("analytics."+network+" must be an array containing at most 5000 rows");
+          }
+        }
+      }
       if(body.schedule) await writeJson("optimizer/schedule.json",body.schedule);
       if(body.analytics) await writeJson("optimizer/analytics.json",body.analytics);
-      return Response.json({ok:true,ingested:true,report:await dailyRun()});
-    }catch(e){return Response.json({ok:false,error:String(e)},{status:400});}
+      return Response.json({ok:true,ingested:true,report:await dailyRun()},{headers:{"cache-control":"no-store"}});
+    }catch(error){return requestBodyError(error);}
   }
-  if(u.pathname==="/evolve"){
-    const report=await dailyRun();
-    return Response.json({ok:true,agent:"Austine",version:VERSION,mode:"perpetual-evolution",evolutionVerdict:report.evolutionVerdict,topExperiments:report.experiments.slice(0,10),fatigue:report.fatigue.slice(0,10),audienceSignals:report.audienceSignals.slice(0,10)});
-  }
+
   if(u.pathname==="/generate"){
-    const body={network:u.searchParams.get("network")||"instagram",topic:u.searchParams.get("topic")||"style",title:u.searchParams.get("title")||"Big Morning Starr"};
+    if(req.method!=="GET") return methodNotAllowed("GET");
+    const network=(u.searchParams.get("network")||"facebook").toLowerCase();
+    const topic=(u.searchParams.get("topic")||"culture").slice(0,80);
+    const title=(u.searchParams.get("title")||"Morning Starr Morgan").slice(0,160);
+    if(!Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES,network)){
+      return Response.json({ok:false,error:"unsupported_network"},{status:400});
+    }
+    const body={network,topic,title};
     return Response.json({ok:true,topic:body.topic,variants:[
       makeCaption({...body,cinematic:true},body.network,0),
       makeCaption({...body,community:true},body.network,1),
       makeCaption(body,body.network,2)
-    ]});
+    ]},{headers:{"cache-control":"no-store"}});
   }
-  return Response.json({agent:"Austine Daily Brain",version:VERSION,endpoints:["GET /run","GET /evolve","POST /ingest","POST /community/ingest","GET /community/queue","GET /community/profile","GET /community/reply","GET /generate","GET /health"]});
+
+  return Response.json({ok:false,error:"not_found"},{status:404});
 }
-if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {
+if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {
   Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
 } else {
   try {
