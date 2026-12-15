@@ -774,7 +774,7 @@ async function dailyRun(){
   history.captions=[...creativePacks.flatMap((x:any)=>x.variants.map((v:any)=>v.text)),...(history.captions||[])].slice(0,500);
   history.innovationCycles=[...innovationPlan,...(history.innovationCycles||[])].slice(0,120);
   history.experimentMemory=[...experiments,...(history.experimentMemory||[])].slice(0,200);
-  history.formatMemory=[...publicationAudit.map((x:any)=>({signature:x.network+"|"+topicOf(x)+"|"+styleFor(x,0),date:x.date||now.toISOString()})),...(history.formatMemory||[])].slice(0,120);
+  history.formatMemory=[...publicationAudit.flatMap((item:any)=>item.networks.map((network:string)=>({signature:network+"|"+topicOf(item)+"|"+styleFor(item,0),date:item.date||now.toISOString()}))),...(history.formatMemory||[])].slice(0,120);
   history.audienceSignals=[...audienceSignals,...(history.audienceSignals||[])].slice(0,120);
   history.communityInbox=[...pendingComments,...(history.communityInbox||[])].slice(0,300);
   history.communityReplies=[...pendingComments.filter((x:any)=>x.action==="REPLY").map((x:any)=>({id:x.id,network:x.network,text:x.text,reply:x.reply,createdAt:new Date().toISOString()})),...(history.communityReplies||[])].slice(0,300);
