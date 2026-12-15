@@ -35,3 +35,10 @@ See [deployment and security gates](DEPLOYMENT.md).
 ## Automated source checks
 
 The repository workflow runs `node tools/check_austine_source.cjs` on commits and pull requests. It checks the presence and ordering of the HTTP authentication guards, exact media host allowlist, redirect revalidation, transfer-size/time limits, private ACL policy and Radar feed limits. It is a static contract check, not a substitute for runtime integration tests or a confirmed Railway deployment.
+
+
+## API contract (source branch, not deployed)
+
+- Daily Brain run/evolve and community reply/ingest use bounded POST JSON.
+- Media Master builds use bounded POST JSON; GET is read-only for health, status, files and manifests.
+- The current source mirror is not the deployed Railway function source. Keep it in review until end-to-end security tests and a separate deployment approval.
