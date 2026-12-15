@@ -111,8 +111,10 @@ const englishDetection = daily.split("\n").find((line) => line.includes("const e
 assert.ok(englishDetection && englishDetection.includes("\\b") && englishDetection.includes("the|and|you"), "English language detection must use word boundaries");
 const frenchDetection = daily.split("\n").find((line) => line.includes("const frenchWords="));
 assert.ok(frenchDetection && frenchDetection.includes("\\b") && frenchDetection.includes("le|la|les"), "French language detection must use word boundaries");
-const spamDetection = daily.split("\n").find((line) => line.includes("buy now"));
-assert.ok(spamDetection && spamDetection.includes("https?") && spamDetection.includes("www") && spamDetection.includes(".test(t)"), "Spam detection must recognize HTTP(S) and www URLs");
+const spamStart = daily.indexOf("function classifyComment(c:any){");
+const spamEnd = daily.indexOf("function extractKeywords", spamStart);
+const spamDetection = spamStart >= 0 && spamEnd > spamStart ? daily.slice(spamStart, spamEnd) : "";
+assert.ok(spamDetection.includes("https?") && spamDetection.includes("www") && spamDetection.includes(".test(t)"), "Spam detection must recognize HTTP(S) and www URLs");
 
 assert.ok(daily.includes('for(const network of ["facebook","tiktok","instagram","youtube","bluesky"])'), "Daily Brain must calculate analytics for every connected network");
 assert.ok(daily.includes('const winnerRows=Object.values(performance).flat()'), "Winning posts must be compared across all networks");
