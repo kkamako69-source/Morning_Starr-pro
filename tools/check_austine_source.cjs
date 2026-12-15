@@ -35,7 +35,8 @@ assert.match(daily, /status:503/, "Daily Brain must fail closed when its token i
 assert.match(daily, /status:401/, "Daily Brain must reject invalid credentials");
 before(daily, 'if (u.pathname !== "/health")', 'if(u.pathname==="/run")', "Daily Brain route guard");
 const cronHttpGuard = 'if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {';
-assert.equal((daily.match(new RegExp(cronHttpGuard.replace(/[.*+?^${}()|[\]\\]/g, "\\assert.match(daily, /status:401/, "Daily Brain must reject invalid credentials");
+assert.equal(daily.split(cronHttpGuard).length - 1, 1,
+  "Daily Brain must have exactly one HTTP/cron mode switch so the default cron path still runs");
 before(daily, 'if (u.pathname !== "/health")', 'if(u.pathname==="/run")', "Daily Brain route guard");"), "g")) || []).length, 1,
   "Daily Brain must have one HTTP/cron mode switch so the default cron path still runs");
 assert.match(daily, /if \(\(Bun\.env\.AUSTINE_RUN_MODE \|\| "cron"\) === "http"\) \{\s*Bun\.serve\([\s\S]*?\);\s*\} else \{\s*try \{\s*const report = await dailyRun\(\)/,
