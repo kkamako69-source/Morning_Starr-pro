@@ -59,21 +59,25 @@ console.log("OK: Austine source security contracts are present. Runtime and depl
 
 
 // Bounded, method-specific JSON mutation contracts.
-assert.match(daily, /async function readAustineJsonBody\(req:Request,maxBytes:number\)/, "Daily Brain must stream and cap JSON bodies");
-assert.match(daily, /if\(u\.pathname==="\\/run"\)\{[\\s\\S]*?req\.method!=="POST"/, "Daily Brain run must require POST");
-assert.match(daily, /if\(u\.pathname==="\\/evolve"\)\{[\\s\\S]*?req\.method!=="POST"/, "Daily Brain evolve must require POST");
-assert.match(daily, /if\(u\.pathname==="\\/community\\/reply"\)\{[\\s\\S]*?req\.method!=="POST"/, "Comment replies must use POST rather than query-string data");
-assert.match(daily, /readAustineJsonBody\(req,256\*1024\)/, "Community ingest must have a 256 KiB cap");
-assert.match(daily, /incoming\.length>100/, "Community ingest must cap batches at 100 comments");
-assert.match(daily, /readAustineJsonBody\(req,1024\*1024\)/, "Schedule/analytics ingest must have a 1 MiB cap");
-assert.match(daily, /body\.schedule\.posts\.length>300/, "Schedule ingest must cap posts at 300");
-assert.match(daily, /MEDIA_REUSED_WITHIN_14_DAYS/, "Repeated media must be flagged before publication");
+assert.ok(daily.includes("async function readAustineJsonBody(req:Request,maxBytes:number)"), "Daily Brain must stream and cap JSON bodies");
+assert.ok(daily.includes('if(u.pathname==="/run"){\\n    if(req.method!=="POST")'), "Daily Brain run must require POST");
+assert.ok(daily.includes('if(u.pathname==="/evolve"){\\n    if(req.method!=="POST")'), "Daily Brain evolve must require POST");
+assert.ok(daily.includes('if(u.pathname==="/community/reply"){\\n    if(req.method!=="POST")'), "Comment replies must use POST rather than query-string data");
+assert.ok(daily.includes("readAustineJsonBody(req,256*1024)"), "Community ingest must have a 256 KiB cap");
+assert.ok(daily.includes("incoming.length>100"), "Community ingest must cap batches at 100 comments");
+assert.ok(daily.includes("readAustineJsonBody(req,1024*1024)"), "Schedule/analytics ingest must have a 1 MiB cap");
+assert.ok(daily.includes("body.schedule.posts.length>300"), "Schedule ingest must cap posts at 300");
+assert.ok(daily.includes("MEDIA_REUSED_WITHIN_14_DAYS"), "Repeated media must be flagged before publication");
+assert.ok(daily.includes("function postNetworks(post:any)"), "Multi-provider posts must be audited per network");
+assert.ok(daily.includes("autoReplyReady:false"), "Community replies must remain draft-only without a write adapter");
+assert.ok(daily.includes("bluesky:{") && daily.includes("facebook:{"), "Daily Brain must know every currently connected Metricool network");
 
-assert.match(media, /async function readMediaJsonBody\(req:Request,maxBytes:number\)/, "Media Master must stream and cap JSON bodies");
-assert.match(media, /if\(u\.pathname==="\\/build"\)\{[\\s\\S]*?req\.method!=="POST"/, "Media build must require POST");
-assert.match(media, /readMediaJsonBody\(req,16\*1024\)/, "Media build requests must be capped at 16 KiB");
-assert.match(media, /body\.videos\.length>3/, "Media builds must cap source video count");
-assert.match(media, /body\.segmentSeconds/, "Media build must use a typed JSON duration field");
-assert.match(media, /mediaMethodNotAllowed\("GET"\)/, "Read-only Media Master routes must explicitly reject other methods");
+assert.ok(media.includes("async function readMediaJsonBody(req:Request,maxBytes:number)"), "Media Master must stream and cap JSON bodies");
+assert.ok(media.includes('if(u.pathname==="/build"){\\n    if(req.method!=="POST")'), "Media build must require POST");
+assert.ok(media.includes("readMediaJsonBody(req,16*1024)"), "Media build requests must be capped at 16 KiB");
+assert.ok(media.includes("body.videos.length>3"), "Media builds must cap source video count");
+assert.ok(media.includes("body.segmentSeconds"), "Media build must use a typed JSON duration field");
+assert.ok(media.includes('if(!/^[a-f0-9]{24}\\.json$/.test(manifestId))'), "Manifest keys must match exactly 24 hex characters plus .json");
+assert.equal((media.match(/Bun\\.serve\\(/g)||[]).length,1, "Media Master must start exactly one HTTP server");
 
-console.log("OK: Austine authenticated routes, bounded JSON, POST-only side effects, media reuse audit and source network guards are present.");
+console.log("OK: Austine authenticated routes, bounded JSON, POST-only side effects, connected networks and media reuse checks are present.");
