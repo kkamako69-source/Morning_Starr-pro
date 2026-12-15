@@ -19,6 +19,15 @@ function before(source, first, second, label) {
   assert(a < b, label + ": wrong order");
 }
 
+function requireRouteMethod(source, route, method, label) {
+  const routeMarker = `if(u.pathname==="${route}"){`;
+  const methodMarker = `if(req.method!=="${method}")`;
+  const routeIndex = source.indexOf(routeMarker);
+  assert(routeIndex >= 0, label + ": route marker missing");
+  const methodIndex = source.indexOf(methodMarker, routeIndex + routeMarker.length);
+  assert(methodIndex >= 0 && methodIndex - routeIndex < 300, label + ": method guard missing or too far from route");
+}
+
 const daily = read("austine/services/daily-brain.ts");
 assert.match(daily, /AUSTINE_ADMIN_API_TOKEN/, "Daily Brain must read its private token from the environment");
 assert.match(daily, /function authorizeAustineAdmin\(/, "Daily Brain auth helper missing");
@@ -60,9 +69,9 @@ console.log("OK: Austine source security contracts are present. Runtime and depl
 
 // Bounded, method-specific JSON mutation contracts.
 assert.ok(daily.includes("async function readAustineJsonBody(req:Request,maxBytes:number)"), "Daily Brain must stream and cap JSON bodies");
-assert.ok(daily.includes('if(u.pathname==="/run"){\\n    if(req.method!=="POST")'), "Daily Brain run must require POST");
-assert.ok(daily.includes('if(u.pathname==="/evolve"){\\n    if(req.method!=="POST")'), "Daily Brain evolve must require POST");
-assert.ok(daily.includes('if(u.pathname==="/community/reply"){\\n    if(req.method!=="POST")'), "Comment replies must use POST rather than query-string data");
+requireRouteMethod(daily, "/run", "POST", "Daily Brain run");
+requireRouteMethod(daily, "/evolve", "POST", "Daily Brain evolve");
+requireRouteMethod(daily, "/community/reply", "POST", "Community reply");
 assert.ok(daily.includes("readAustineJsonBody(req,256*1024)"), "Community ingest must have a 256 KiB cap");
 assert.ok(daily.includes("incoming.length>100"), "Community ingest must cap batches at 100 comments");
 assert.ok(daily.includes("readAustineJsonBody(req,1024*1024)"), "Schedule/analytics ingest must have a 1 MiB cap");
@@ -73,7 +82,7 @@ assert.ok(daily.includes("autoReplyReady:false"), "Community replies must remain
 assert.ok(daily.includes("bluesky:{") && daily.includes("facebook:{"), "Daily Brain must know every currently connected Metricool network");
 
 assert.ok(media.includes("async function readMediaJsonBody(req:Request,maxBytes:number)"), "Media Master must stream and cap JSON bodies");
-assert.ok(media.includes('if(u.pathname==="/build"){\\n    if(req.method!=="POST")'), "Media build must require POST");
+requireRouteMethod(media, "/build", "POST", "Media build");
 assert.ok(media.includes("readMediaJsonBody(req,16*1024)"), "Media build requests must be capped at 16 KiB");
 assert.ok(media.includes("body.videos.length>3"), "Media builds must cap source video count");
 assert.ok(media.includes("body.segmentSeconds"), "Media build must use a typed JSON duration field");
