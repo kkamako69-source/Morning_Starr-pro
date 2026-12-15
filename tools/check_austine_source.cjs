@@ -29,7 +29,7 @@ before(daily, 'if (u.pathname !== "/health")', 'if(u.pathname==="/run")', "Daily
 const media = read("austine/services/media-master.ts");
 assert.match(media, /AUSTINE_ADMIN_API_TOKEN/, "Media Master must read its private token from the environment");
 assert.match(media, /function authorizeAustineAdmin\(/, "Media Master auth helper missing");
-before(media, 'if (u.pathname !== "/health")', 'if(u.pathname==="/build")', "Media Master route guard");
+before(media, 'if(u.pathname!=="/health")', 'if(u.pathname==="/build")', "Media Master route guard");
 assert.match(media, /DEFAULT_MEDIA_SOURCE_HOSTS/, "Default media host allowlist missing");
 assert.match(media, /allowedMediaHosts\(\)\.has\(host\)/, "Exact hostname allowlist check missing");
 assert.match(media, /parsed\.protocol !== "https:"/, "HTTPS-only source validation missing");
@@ -47,7 +47,7 @@ assert.match(media, /validateMediaPayload\(sourceBytes,src\)/, "Media must be va
 assert.match(media, /validateAudioPayload\(audioBytes,audioUrl!\)/, "Audio must be validated before temp-file writes");
 assert.doesNotMatch(media, /acl\s*:\s*["']public-read["']/, "New media objects must not be written with public-read ACLs");
 assert.ok(media.includes('!/^[a-f0-9]{24}$/.test(requestedKey)'), "Caller-supplied media job keys must be validated");
-before(media, 'if (u.pathname !== "/health")', 'if(u.pathname.startsWith("/file/")', "Media download route authentication");
+before(media, 'if(u.pathname!=="/health")', 'if(u.pathname.startsWith("/file/")', "Media download route authentication");
 
 const radar = read("austine/services/research-radar.ts");
 assert.match(radar, /AbortSignal\.timeout\(12000\)/, "Radar feed timeout missing");
