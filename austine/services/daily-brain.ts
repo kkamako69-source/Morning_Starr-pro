@@ -664,7 +664,7 @@ async function dailyRun(){
   const mediaReuse=mediaReuseAudit(schedule.posts||[]);
   const publicationAudit=(schedule.posts||[]).map((p:any,i:number)=>{
     const _evolution=innovationPlan[i%Math.max(innovationPlan.length,1)];
-    const id=String(p.id||p.uuid||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10));
+    const id=String(p.id||p.uuid||"post-"+i);
     const potential=postPotential(p);
     const networks=postNetworks(p);
     const reuse=mediaReuse.get(id)||{networks,repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
@@ -713,7 +713,7 @@ async function dailyRun(){
     const evolution=innovationPlan[index%Math.max(innovationPlan.length,1)];
     const networks=postNetworks(post).length?postNetworks(post):["facebook"];
     return {
-      id:post.id||post.uuid||index,
+      id:String(post.id||post.uuid||"post-"+index),
       networks,
       topic:topicOf(post),
       evolution,
