@@ -346,12 +346,15 @@ function mediaReuseAudit(posts:any[]){
 
 function formatFatigue(posts:any[],history:any){
   const counts:any={};
-  for(const p of posts||[]){
-    const key=(p.network||"unknown")+"|"+topicOf(p)+"|"+styleFor(p,0);
-    counts[key]=(counts[key]||0)+1;
+  for(const post of posts||[]){
+    const networks=postNetworks(post).length?postNetworks(post):["unknown"];
+    for(const network of networks){
+      const key=network+"|"+topicOf(post)+"|"+styleFor(post,0);
+      counts[key]=(counts[key]||0)+1;
+    }
   }
-  for(const x of (history.formatMemory||[]).slice(0,60)){
-    counts[x.signature]=(counts[x.signature]||0)+1;
+  for(const item of (history.formatMemory||[]).slice(0,60)){
+    counts[item.signature]=(counts[item.signature]||0)+1;
   }
   return Object.entries(counts)
     .map(([signature,count])=>({signature,count:Number(count),status:Number(count)>=5?"SATURATING":Number(count)>=3?"WATCH":"HEALTHY"}))
@@ -360,26 +363,28 @@ function formatFatigue(posts:any[],history:any){
 
 function contentDNA(posts:any[],performance:any,winners:any[]){
   const byNetwork:any={};
-  for(const p of posts||[]){
-    const n=p.network||"unknown"; (byNetwork[n] ||= []).push(p);
+  for(const post of posts||[]){
+    const networks=postNetworks(post).length?postNetworks(post):["unknown"];
+    for(const network of networks) (byNetwork[network] ||= []).push(post);
   }
   const dna:any={};
   for(const [network,list] of Object.entries(byNetwork)){
-    const arr:any[]=list as any[];
-    const topics=arr.map(p=>topicOf(p));
-    const styles=arr.map((p,i)=>styleFor(p,i));
-    const duration=arr.map(p=>Number(p.durationSeconds||0)).filter(n=>n>0);
+    const rows:any[]=list as any[];
+    const topics=rows.map(post=>topicOf(post));
+    const styles=rows.map((post,index)=>styleFor(post,index));
+    const durations=rows.map(post=>Number(post.durationSeconds||0)).filter(value=>value>0);
     const topicCounts:any={},styleCounts:any={};
-    for(const x of topics)topicCounts[x]=(topicCounts[x]||0)+1;
-    for(const x of styles)styleCounts[x]=(styleCounts[x]||0)+1;
+    for(const value of topics)topicCounts[value]=(topicCounts[value]||0)+1;
+    for(const value of styles)styleCounts[value]=(styleCounts[value]||0)+1;
+    const knownOriginality=rows.filter(post=>typeof post.isOriginal==="boolean");
     dna[network]={
-      sampleSize:arr.length,
+      sampleSize:rows.length,
       dominantTopic:Object.entries(topicCounts).sort((a:any,b:any)=>b[1]-a[1])[0]?.[0]||"culture",
       dominantStyle:Object.entries(styleCounts).sort((a:any,b:any)=>b[1]-a[1])[0]?.[0]||"cinematic",
-      avgDuration:duration.length?Number((duration.reduce((a,b)=>a+b,0)/duration.length).toFixed(1)):null,
-      originalRate:arr.some(p=>typeof p.isOriginal==="boolean")?Number((arr.filter(p=>p.isOriginal===true).length/arr.filter(p=>typeof p.isOriginal==="boolean").length*100).toFixed(1)):null,
-      musicRate:Number((arr.filter(p=>p.hasMusic).length/Math.max(1,arr.length)*100).toFixed(1)),
-      winnerCount:(winners||[]).filter((w:any)=>w.network===network).length
+      avgDuration:durations.length?Number((durations.reduce((a,b)=>a+b,0)/durations.length).toFixed(1)):null,
+      originalRate:knownOriginality.length?Number((knownOriginality.filter(post=>post.isOriginal===true).length/knownOriginality.length*100).toFixed(1)):null,
+      musicRate:Number((rows.filter(post=>post.hasMusic).length/Math.max(1,rows.length)*100).toFixed(1)),
+      winnerCount:(winners||[]).filter((winner:any)=>winner.network===network).length
     };
   }
   return dna;
@@ -691,7 +696,7 @@ async function dailyRun(){
   });
 
     const performance:any={};
-  for(const network of ["tiktok","instagram","youtube"]){
+  for(const network of ["facebook","tiktok","instagram","youtube","bluesky"]){
     performance[network]=(analytics[network]||[]).map((row:any)=>{
       const idx=breakthroughFromPerformance(row,network);
       return {
@@ -703,16 +708,23 @@ async function dailyRun(){
     });
   }
 
-  const winnerRows=[...performance.tiktok,...performance.instagram,...performance.youtube].filter((x:any)=>x.breakthroughIndex>=85);
-  const creativePacks=(schedule.posts||[]).slice(0,12).map((p:any,i:number)=>{
-    const _evolution=innovationPlan[i%Math.max(innovationPlan.length,1)];
+  const winnerRows=Object.values(performance).flat().filter((item:any)=>item.breakthroughIndex>=85);
+  const creativePacks=(schedule.posts||[]).slice(0,12).map((post:any,index:number)=>{
+    const evolution=innovationPlan[index%Math.max(innovationPlan.length,1)];
+    const networks=postNetworks(post).length?postNetworks(post):["facebook"];
     return {
-      id:p.id||i,network:p.network||"instagram",topic:topicOf(p),evolution:_evolution,
-      variants:[
-        {style:"cinematic",text:makeCaption({...p,cinematic:true,_evolution},p.network||"instagram",i)},
-        {style:"debate",text:makeCaption({...p,_evolution},p.network||"instagram",i+1)},
-        {style:"community",text:makeCaption({...p,community:true,_evolution},p.network||"instagram",i+2)}
-      ]
+      id:post.id||post.uuid||index,
+      networks,
+      topic:topicOf(post),
+      evolution,
+      variants:networks.map((network:string)=>({
+        network,
+        captions:[
+          {style:"cinematic",text:makeCaption({...post,cinematic:true,_evolution:evolution},network,index)},
+          {style:"debate",text:makeCaption({...post,_evolution:evolution},network,index+1)},
+          {style:"community",text:makeCaption({...post,community:true,_evolution:evolution},network,index+2)}
+        ]
+      }))
     };
   });
 
