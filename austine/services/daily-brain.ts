@@ -344,7 +344,7 @@ function mediaReuseAudit(posts:any[]){
   return result;
 }
 
-posts:any[],history:any){
+function formatFatigue(posts:any[],history:any){
   const counts:any={};
   for(const p of posts||[]){
     const key=(p.network||"unknown")+"|"+topicOf(p)+"|"+styleFor(p,0);
@@ -377,7 +377,7 @@ function contentDNA(posts:any[],performance:any,winners:any[]){
       dominantTopic:Object.entries(topicCounts).sort((a:any,b:any)=>b[1]-a[1])[0]?.[0]||"culture",
       dominantStyle:Object.entries(styleCounts).sort((a:any,b:any)=>b[1]-a[1])[0]?.[0]||"cinematic",
       avgDuration:duration.length?Number((duration.reduce((a,b)=>a+b,0)/duration.length).toFixed(1)):null,
-      originalRate:Number((arr.filter(p=>p.isOriginal!==false).length/Math.max(1,arr.length)*100).toFixed(1)),
+      originalRate:arr.some(p=>typeof p.isOriginal==="boolean")?Number((arr.filter(p=>p.isOriginal===true).length/arr.filter(p=>typeof p.isOriginal==="boolean").length*100).toFixed(1)):null,
       musicRate:Number((arr.filter(p=>p.hasMusic).length/Math.max(1,arr.length)*100).toFixed(1)),
       winnerCount:(winners||[]).filter((w:any)=>w.network===network).length
     };
@@ -648,7 +648,7 @@ async function writeJson(key:string,data:any){
 async function dailyRun(){
   const now=new Date();
   const schedule=await readJson("optimizer/schedule.json",{posts:[]});
-  const analytics=await readJson("optimizer/analytics.json",{tiktok:[],instagram:[],youtube:[]});
+  const analytics=await readJson("optimizer/analytics.json",{facebook:[],tiktok:[],instagram:[],youtube:[],bluesky:[]});
   const history=await readJson("memory/creative-index.json",{ideas:[],hooks:[],captions:[],winningFormats:[],dailyReports:[],innovationCycles:[],experimentMemory:[],formatMemory:[],audienceSignals:[],communityInbox:[],communityReplies:[],communityLearning:[]});
   const innovationPlan=buildInnovationPlan(schedule.posts||[],history,now);
   const experiments=buildExperimentLab(schedule.posts||[],history,now);
@@ -661,7 +661,8 @@ async function dailyRun(){
     const _evolution=innovationPlan[i%Math.max(innovationPlan.length,1)];
     const id=p.id||createHash("sha1").update(JSON.stringify(p)).digest("hex").slice(0,10);
     const potential=postPotential(p);
-    const reuse=mediaReuse.get(String(id))||{repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
+    const networks=postNetworks(p);
+    const reuse=mediaReuse.get(String(id))||{networks,repeatedOnSameNetwork:false,sameNetworkMatches:[],crossNetworkVariantReview:false,crossNetworkMatches:[]};
     const warnings=[
       !p.hasMusic?"MUSIC_MISSING":null,
       !p.hasCTA?"CTA_WEAK":null,
@@ -686,7 +687,7 @@ async function dailyRun(){
     };
   });
 
-    const performance:any={};  const performance:any={};
+    const performance:any={};
   for(const network of ["tiktok","instagram","youtube"]){
     performance[network]=(analytics[network]||[]).map((row:any)=>{
       const idx=breakthroughFromPerformance(row,network);
@@ -991,7 +992,7 @@ async function handler(req:Request){
 
   return Response.json({ok:false,error:"not_found"},{status:404});
 }
-if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {
+if ((Bun.env.AUSTINE_RUN_MODE || "cron") === "http") {
   Bun.serve({port:Number(Bun.env.PORT||3000),fetch:handler});
 } else {
   try {
