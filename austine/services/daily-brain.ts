@@ -90,7 +90,7 @@ const EVOLUTION_ENGINE:any = {
 };
 
 function innovationSignature(x:any){
-  return (x.id+"|"+x.angle+"|"+x.execution).toLowerCase().replace(/\\s+/g," ");
+  return (x.id+"|"+x.angle+"|"+x.execution).toLowerCase().replace(/\s+/g," ");
 }
 
 function pickInnovation(p:any,i:number,history:any,now:Date){
@@ -260,7 +260,7 @@ function mediaIdentity(raw:any):string{
     const url=new URL(value);
     return (url.protocol+"//"+url.host+url.pathname).toLowerCase();
   }catch{
-    return value.toLowerCase().replace(/\\s+/g," ");
+    return value.toLowerCase().replace(/\s+/g," ");
   }
 }
 
@@ -479,7 +479,7 @@ function normalizeComment(c:any){
 function classifyComment(c:any){
   const t=c.text.toLowerCase();
   const intent=
-    /https?:\\/\\/|www\\.|buy now|dm me|follow me|follow back|f4f|mass promo|promo code/i.test(t) ? "spam" :
+    /https?:\/\/|www\.|buy now|dm me|follow me|follow back|f4f|mass promo|promo code/i.test(t) ? "spam" :
     /menace|kill yourself|suicide|mort|violence|threat|i will hurt/i.test(t) ? "threat" :
     /arnaque|fraude|paiement|argent|prix|paypal|compte bancaire|payment|bank account|refund|chargeback/i.test(t) ? "payment" :
     /avocat|juridique|tribunal|police|lawsuit|lawyer|court|legal advice/i.test(t) ? "legal" :
@@ -496,14 +496,14 @@ function classifyComment(c:any){
 }
 
 function extractKeywords(t:string){
-  return t.toLowerCase().replace(/[^a-zà-ÿ0-9' -]/g," ").split(/\\s+/).filter((w:string)=>w.length>=4).slice(0,5);
+  return t.toLowerCase().replace(/[^a-zà-ÿ0-9' -]/g," ").split(/\s+/).filter((w:string)=>w.length>=4).slice(0,5);
 }
 
 function personalizeReply(c:any,profile:any,analysis:any,evolution:any){
   const text=c.text||"";
   const lower=text.toLowerCase();
-  const englishWords=(lower.match(/\\b(the|and|you|your|what|why|how|when|where|who|which|this|that|love|great|amazing|please|thanks|thank|bro|man|can|could|would|is|are|was|with|for)\\b/g)||[]).length;
-  const frenchWords=(lower.match(/\\b(le|la|les|un|une|des|et|tu|vous|ton|ta|tes|quoi|pourquoi|comment|quand|où|qui|ceci|cela|j'aime|merci|force|frère|avec|pour|est|sont|fait|peux|peut)\\b/g)||[]).length;
+  const englishWords=(lower.match(/\b(the|and|you|your|what|why|how|when|where|who|which|this|that|love|great|amazing|please|thanks|thank|bro|man|can|could|would|is|are|was|with|for)\b/g)||[]).length;
+  const frenchWords=(lower.match(/\b(le|la|les|un|une|des|et|tu|vous|ton|ta|tes|quoi|pourquoi|comment|quand|où|qui|ceci|cela|j'aime|merci|force|frère|avec|pour|est|sont|fait|peux|peut)\b/g)||[]).length;
   const english=englishWords>frenchWords;
   const kw=extractKeywords(text);
   const k=kw[0] ? kw[0] : "";
@@ -522,7 +522,7 @@ function personalizeReply(c:any,profile:any,analysis:any,evolution:any){
   if(evolution?.name && analysis.intent==="request"){
     reply+=english ? " More original formats are on the way." : " De nouveaux formats arrivent.";
   }
-  return reply.trim().split(/\\s+/).slice(0,profile.maxWords).join(" ");
+  return reply.trim().split(/\s+/).slice(0,profile.maxWords).join(" ");
 }
 
 function buildReplyDecision(raw:any,history:any){
