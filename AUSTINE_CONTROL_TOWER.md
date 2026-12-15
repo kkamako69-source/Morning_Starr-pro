@@ -204,3 +204,42 @@ Le patch staged améliore :
 **Ces contrôles ne sont pas actifs dans un runtime de production tant que le patch n'est pas déployé.** Les corrections restantes avant déploiement sont documentées dans [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md). En particulier : timeout dur FFmpeg et gestion de stderr, liste blanche des transitions FFmpeg, passage de `GET /build` à `POST` JSON limité, validation stricte des ingestions Daily Brain et protection contre les résolutions DNS vers IP privées.
 
 Le dépôt contient aussi le fichier [audit Railway détaillé](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md). Ne pas committer ni déployer le patch staged sans revue de ces points et sans environnement/facturation actifs.
+
+
+## État des sources Austine — vérification du 11 décembre 2026
+
+La branche de cette pull request contient maintenant des protections supplémentaires dans les sources versionnées :
+
+- transitions `xfade` limitées à une liste blanche de valeurs acceptées ;
+- exécution FFmpeg bornée à 180 secondes, arrêt forcé en cas de dépassement et lecture du flux stderr pour éviter son blocage ;
+- vérification des signatures réelles des fichiers PNG, JPEG, WEBP et MP4 avant leur écriture temporaire ;
+- vérification des signatures des fichiers MP3, WAV, FLAC et M4A avant leur écriture temporaire ;
+- masters et manifests non marqués comme publiquement cacheables ;
+- décodage des entités XML du Radar en un seul passage.
+
+Ces protections sont **dans le code de la branche de revue seulement**. Elles ne sont pas déployées sur Railway et n'ont pas encore une preuve de test d'intégration sur le runtime.
+
+Les verrous de production restent : filtrage réseau/egress contre les résolutions DNS vers des IP privées, inventaire et correction des anciens objets S3 éventuellement publics, migration de `GET /build` vers `POST` JSON avec schéma et taille bornés, autorisations par rôle, idempotence et file durable. Ne pas remettre les services en ligne avant les tests et une validation séparée.
+
+
+## État d'implémentation vérifié — 15 décembre 2026
+
+Le Control Tower reste une spécification opérationnelle et éditoriale ; ce dépôt ne contient pas encore un tableau de bord web Austine connecté aux réseaux ou à Railway.
+
+### État des capacités
+- Veille Radar : fonction source versionnée, non déployée.
+- Daily Brain : moteur de propositions et d'analyse versionné, non déployé.
+- Media Master : assemblage FFmpeg versionné et en cours de hardening, non déployé.
+- Calendrier Metricool : lisible par le connecteur ; les mises à jour de la file ne sont pas autorisées pendant la revue.
+- Statistiques : disponibles de façon partielle ; les champs absents restent inconnus.
+- Publication et réponses : validation humaine obligatoire. Aucun adaptateur de publication autonome n'est actif.
+
+### Conditions minimales du vrai Control Tower
+1. Santé de chaque connexion et date de dernière synchronisation.
+2. Calendrier avec les statuts distincts : idée, montage, à valider, programmé, publié, échec, annulé.
+3. Coffre média avec empreinte du fichier, droits, versions par réseau et historique.
+4. Contrôle avant programmation : format, lecture complète, audio, sous-titres, légende, droits et répétition.
+5. File de réponses communautaires avec décision, raison, risque et approbation humaine.
+6. Mesure par réseau avec source, période, fraîcheur, indicateurs indisponibles et provenance.
+7. Journal d'audit et retour arrière.
+8. Aucune action de publication automatique tant que l'autorisation et les tests d'intégration ne sont pas confirmés.

@@ -89,3 +89,39 @@ Analyser les résultats après 24 h, 72 h et 7 jours lorsque les statistiques so
 - écoutes, participations et inscriptions réelles générées.
 
 Ne pas décider à partir d'une seule vidéo. Comparer plusieurs contenus similaires et garder un historique.
+
+
+## Actualisation produit et plateformes — 15 décembre 2026
+
+La stratégie doit protéger l'identité Morning Starr, pas seulement augmenter la fréquence.
+
+### Direction créative
+- Musique et écriture restent le cœur : freestyles, procédés de punchline, répétitions, extraits originaux et progression des projets.
+- L'identité Congo / Afrique centrale doit apparaître à travers les langues, les références et les personnes réelles, sans transformer chaque post en carte postale.
+- Punchi Battle et Austine deviennent des séries de coulisses : idée, prototype, test, résultat, leçon. Montrer le travail réel plutôt que promettre des fonctionnalités non ouvertes.
+- Le style et la recherche servent de piliers secondaires ; ils ne doivent pas effacer la musique.
+
+### Règles de master et de déclinaison
+- Conserver un master propre et un identifiant stable pour chaque tournage.
+- Un même tournage peut alimenter plusieurs réseaux, mais chaque export doit apporter une adaptation vérifiable : accroche, séquence de départ, cadrage, sous-titres, rythme, durée, titre et conclusion.
+- Même fichier exporté + même objectif sur le même réseau dans une fenêtre de 14 jours : bloquer la répétition et demander une nouvelle version.
+- Même master utilisé sur plusieurs réseaux : exiger un contrôle de la déclinaison propre à chaque plateforme avant programmation.
+- Enregistrer l'empreinte du fichier, la plateforme, la version créative, la licence audio et l'autorisation à l'image.
+
+### Adaptation par plateforme
+- **TikTok :** vidéo verticale 9:16, au moins 720p, sujet visible dans les zones sûres de l'interface, accroche dans les premières secondes, progression claire et fin qui invite à réagir. Sous-titres lisibles et son propre.
+- **YouTube Shorts :** priorité à l'originalité et à une valeur ajoutée identifiable. Une rediffusion du même export avec une nouvelle légende ne constitue pas une nouvelle création.
+- **Facebook Reels :** conserver le contexte local et une légende autonome compréhensible sans connaître les épisodes précédents.
+- **Bluesky :** développer une conversation éditoriale complémentaire ; ne pas dupliquer automatiquement les publications vidéo sans vérifier le format et le lien de destination.
+- **Instagram :** ne pas planifier tant que la connexion n'est pas rétablie et confirmée dans Metricool.
+
+### Boucle de mesure
+- Lire les données disponibles à 24 h, 72 h et 7 jours ; garder "null" comme donnée indisponible, jamais comme zéro.
+- Comparer rétention, durée moyenne, partages, enregistrements, commentaires significatifs et abonnements attribués.
+- Tester une seule variable créative à la fois lorsque c'est possible.
+- Réutiliser les formats gagnants avec un nouvel angle, pas en republier le fichier exact.
+
+### Limites d'automatisation
+- Austine prépare, contrôle, classe et recommande ; la publication et les réponses restent en validation humaine.
+- Aucune modification des visages, aucun engagement artificiel, aucune publication de masse, aucun compte social de remplacement sans vérification.
+- Aucun contenu programmé ne peut être qualifié de publié sans statut publié confirmé et URL réelle.

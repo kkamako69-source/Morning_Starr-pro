@@ -88,3 +88,44 @@ Une publication n'est considérée comme réussie que si la plateforme retourne 
 Les trois services sont toujours hors ligne et sans déploiement actif. Un patch Railway existant est actuellement staged mais non déployé : il introduit l'authentification Bearer pour Daily Brain et Media Master, un contrôle de domaines et des plafonds de téléchargement pour Media Master, ainsi que des timeouts et limites RSS pour le Radar. Le domaine Media Master renvoie actuellement la page Railway « domain not provisioned » sur `/health`.
 
 Ne pas considérer ce patch comme une protection active tant que le déploiement n'a pas réussi. Avant validation, ajouter les protections FFmpeg (durée maximale, gestion de stderr, transitions autorisées), passer `/build` à une requête POST JSON limitée, valider les corps JSON de Daily Brain et vérifier les résolutions DNS contre les IP privées. Voir [AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md](AUSTINE_RAILWAY_SECURITY_REVIEW_2026-12-08.md).
+
+
+## Revue de suivi — 11 décembre 2026
+
+La configuration Metricool vérifiée pour la marque expose Facebook, TikTok, YouTube et Bluesky. Instagram n'apparaît pas parmi les réseaux actuellement reliés. La file consultée comporte des références médias répétées ; aucun post, média ou statut de publication n'a été modifié pendant ce contrôle.
+
+Pour la prochaine vague, chaque publication doit disposer d'un export adapté à son réseau. Un tournage original peut servir de source à plusieurs versions, mais il faut créer des montages distincts (accroche, rythme, durée, sous-titres et conclusion) et vérifier chaque fichier final avant programmation. Ne pas considérer `PENDING` comme une publication confirmée.
+
+Les sources Austine de cette branche ont reçu, le 11 décembre, des contrôles de signature de fichiers, une liste blanche de transitions FFmpeg, un délai maximal de traitement et une politique de cache privée. Ces changements restent non déployés. Le contrôle réseau contre le DNS rebinding, l'audit des anciens objets S3 et les tests d'intégration de bout en bout restent obligatoires.
+
+
+## Revue opérationnelle actualisée — 15 décembre 2026
+
+### Connexions confirmées dans Metricool
+- Facebook : connecté.
+- TikTok : connecté (bigmorning_starr).
+- YouTube : connecté.
+- Bluesky : connecté (morganmorgunshted.bsky.social).
+- Instagram : absent des connexions actuelles.
+
+Une publication Instagram datée du 15 décembre est en erreur avec le détail exact "Instagram was disconnected". Ne pas réessayer automatiquement, ne pas dupliquer le contenu et ne pas créer un compte de remplacement pour contourner une restriction. Reconnecter Instagram par le parcours officiel Meta/Metricool, avec le même type de connexion qu'auparavant, puis confirmer le statut avant toute nouvelle programmation.
+
+### File du 15 au 31 décembre
+La file extraite retourne des publications PENDING et une publication Instagram ERROR. PENDING signifie attente, pas diffusion confirmée. Aucun élément de cette extraction ne fournit une preuve de publication (statut publié et URL réelle).
+
+Plusieurs contenus YouTube et TikTok réutilisent le même fichier source Metricool :
+7221344-file-9081899766047541058.mp4
+- YouTube : 16, 23 et 30 décembre.
+- TikTok : 18, 22 et 28 décembre.
+- Instagram : 15 décembre, en erreur.
+
+Cette répétition doit déclencher une revue média. Ne pas supprimer, remplacer, décaler ou réécrire les posts déjà programmés pendant cette revue. Comparer les vidéos, créer de vrais exports spécifiques par plateforme, puis soumettre les changements à validation.
+
+### Mesure
+Les statistiques récentes sont très faibles et incomplètes. Les vues YouTube et TikTok observées sur la période sont de l'ordre de 0 à 2 par jour ; les métriques Facebook sont souvent nulles ou indisponibles. Il n'existe donc pas de signal assez robuste pour optimiser une stratégie sur un seul post. Ne pas interpréter une métrique nulle ou "null" comme un résultat confirmé quand le connecteur ne rapporte pas la donnée.
+
+### État réel d'Austine
+- Les trois fonctions Railway restent hors ligne et sans déploiement actif.
+- Aucune automation Railway n'est enregistrée.
+- La PR de hardening versionne des sources et des contrôles, mais ne les déploie pas.
+- Le tableau de contrôle décrit dans ce document est un cahier des charges, pas encore une interface opérationnelle.
