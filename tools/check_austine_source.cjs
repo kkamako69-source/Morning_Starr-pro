@@ -120,5 +120,5 @@ assert.ok(daily.includes('for(const network of ["facebook","tiktok","instagram",
 assert.ok(daily.includes('const winnerRows=Object.values(performance).flat()'), "Winning posts must be compared across all networks");
 assert.ok(daily.includes('const networks=postNetworks(post).length?postNetworks(post):["unknown"]'), "Content fatigue must be tracked per destination network");
 assert.ok(daily.includes('const networks=postNetworks(post).length?postNetworks(post):["unknown"]'), "Content DNA must be tracked per destination network");
-assert.ok(daily.includes('captions:networks.map') || daily.includes('captions:networks'), "Creative variants must be generated per network");
+assert.ok(daily.includes("variants:networks.map") && daily.includes("captions:[") && daily.includes("makeCaption({...post,cinematic:true"), "Creative variants must be generated per destination network");
 assert.ok(daily.includes('publicationAudit.flatMap((item:any)=>item.networks.map'), "Creative format memory must be tracked per destination network");
